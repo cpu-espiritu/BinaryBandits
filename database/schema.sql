@@ -80,15 +80,43 @@ create table public.study_spaces (
 )
 
 -- Row level security for all tables
-alter table public.locations               enable row level security;
-alter table public.accessibility_features  enable row level security;
+alter table public.locations enable row level security;
+alter table public.accessibility_features enable row level security;
 alter table public.accessibility_preferences enable row level security;
-alter table public.user_roles              enable row level security;
-alter table public.reports                 enable row level security;
-alter table public.notifications           enable row level security;
-alter table public.study_spaces            enable row level security;
+alter table public.user_roles enable row level security;
+alter table public.reports enable row level security;
+alter table public.notifications enable row level security;
+alter table public.study_spaces enable row level security;
 
--- Everyone can read locations and features
-create policy "locations_read_all"   on public.locations               for select using (true);
-create policy "features_read_all"    on public.accessibility_features  for select using (true);
-create policy "study_read_all"       on public.study_spaces            for select using (true);
+-- For everyone:
+-- Read locations and features
+create policy "locations_read_all"  on public.locations               for select using (true);
+create policy "features_read_all"   on public.accessibility_features  for select using (true);
+create policy "study_read_all"      on public.study_spaces            for select using (true);
+
+-- For authenicated users:
+-- Read all reports
+create policy "reports_read_all"     on public.reports                 for select using (auth.uid() is not null);
+
+-- Manage their own preferences
+create policy "prefs_own"            on public.accessibility_preferences for all using (auth.uid() = user_id);
+
+-- Manage their own notifications
+create policy "notifs_own"           on public.notifications            for all using (auth.uid() = user_id);
+
+-- Insert reports
+create policy "reports_insert"       on public.reports                  for insert with check (auth.uid() = user_id);
+
+-- Read their own role
+create policy "roles_read_own"       on public.user_roles               for select using (auth.uid() = user_id);
+
+-- For moderators:
+-- Update reports
+create policy "reports_update_mod"   on public.reports                  for update using (
+  exists (select 1 from public.user_roles where user_id = auth.uid() and role  = "moderator")
+);
+
+-- Updates accessibility features
+create policy "features_update_mod"  on public.accessibility_features   for update using (
+  exists (select 1 from public.user_roles where user_id = auth.uid() and role = "moderator")
+);
