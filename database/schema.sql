@@ -37,33 +37,37 @@ create table public.accessibility preferences (
 
 )
 
+-- User roles
 create table public.user_roles (
     id      uuid primary key default uuid_generate_v4(),
     user_id uuid references auth.users(id) on delete cascade unique,
     role    text not null default 'user'  -- 'user' | 'moderator'
 )
 
+-- User reports
 create table public.reports (
-    id
-    user_id
-    feature_id
-    description
-    status
-    moderator_note
-    moderated_by
-    date_submitte
-    date_moderated
+    id               uuid primary key default uuid_generate_v4(),
+    user_id          uuid references auth.users(id) on delete set null, -- Account deleted -> reports made have user ID set to null
+    feature_id       uuid references public.accessibility_features(id) on delete cascade,
+    description      text not null,
+    status           text not null default 'pending',  -- 'pending' | 'verified' | 'rejected' | 'under_repair' | 'resolved'
+    moderator_note   text,
+    moderated_by     uuid references auth.users(id),
+    date_submitted   timestamptz default now(),
+    date_moderated   timestamptz
 )
 
+-- Notifications
 create table public.notification (
-    id           
-    user_id
-    report_id
-    message
-    is_read
-    created_at
+    id         uuid primary key default uuid_generate_v4(),
+    user_id    uuid references auth.users(id) on delete cascade,
+    report_id  uuid references public.reports(id) on delete cascade,
+    message    text not null,
+    is_read    boolean default false,
+    created_at timestamptz default now()
 )
 
+-- Study spaces
 create table public.study_spaces (
     id           uuid primary key default uuid_generate_v4(), -- ID based on random numbers
     location_id  uuid references public.locations(id) on delete cascade,
@@ -74,3 +78,17 @@ create table public.study_spaces (
     occupancy    text default 'low',     -- 'low' | 'medium' | 'high'
     updated_at   timestamptz default now()
 )
+
+-- Row level security for all tables
+alter table public.locations               enable row level security;
+alter table public.accessibility_features  enable row level security;
+alter table public.accessibility_preferences enable row level security;
+alter table public.user_roles              enable row level security;
+alter table public.reports                 enable row level security;
+alter table public.notifications           enable row level security;
+alter table public.study_spaces            enable row level security;
+
+-- Everyone can read locations and features
+create policy "locations_read_all"   on public.locations               for select using (true);
+create policy "features_read_all"    on public.accessibility_features  for select using (true);
+create policy "study_read_all"       on public.study_spaces            for select using (true);
