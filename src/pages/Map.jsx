@@ -4,6 +4,9 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 const buildingInfo = {
   mainLibrary: {wheelchairAccess: "Yes", lift: "yes", accessibleToilet: "yes"},
   tlb: {wheelchairAccess: "Yes", lift: "yes", accessibleToilet: "yes"},
+  compSci: {wheelchairAccess: "Yes", lift: "yes", accessibleToilet: "yes"},
+  uniCtr: {wheelchairAccess: "Yes", lift: "yes", accessibleToilet: "yes"},
+  grtHall: {wheelchairAccess: "Yes", lift: "yes", accessibleToilet: "yes"},
 }
 
 function BuildingMarker({coordinates, title, accessibilityProperties}) {
@@ -34,8 +37,13 @@ export default function Map() {
           <Popup>University of Birmingham</Popup>
         </Marker>
 
+        {/* template to copy-paste */}
+        {/* <BuildingMarker coordinates={[]} title={""} accessibilityProperties={buildingInfo.}></BuildingMarker> */}
         <BuildingMarker coordinates={[52.451637, -1.931483]} title={"Main Library"} accessibilityProperties={buildingInfo.mainLibrary}></BuildingMarker>
         <BuildingMarker coordinates={[52.452310, -1.931327]} title={"Teaching and Learning Building"} accessibilityProperties={buildingInfo.tlb}></BuildingMarker>
+        <BuildingMarker coordinates={[52.450212, -1.935828]} title={"School of Computer Science"} accessibilityProperties={buildingInfo.compSci}></BuildingMarker>
+        <BuildingMarker coordinates={[52.450984, -1.932229]} title={"University Centre"} accessibilityProperties={buildingInfo.uniCtr}></BuildingMarker>
+        <BuildingMarker coordinates={[52.448995, -1.930869]} title={"Aston Webb Great Hall"} accessibilityProperties={buildingInfo.grtHall}></BuildingMarker>
 
       </MapContainer>
     </div>
