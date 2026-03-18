@@ -48,7 +48,6 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
         const nextAccessFeatures = featureRes.data ?? [];
 
         setLocations(nextLocations);
-        onLocationsLoaded?.(nextLocations);
         setPreferences(nextPreferences);
         setAccessFeatures(nextAccessFeatures);
         setFeatureFilters(
@@ -212,6 +211,15 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
     );
     setSearchQuery('');
   }
+
+  useEffect(() => {
+    onLocationsLoaded?.(
+      filteredLocations.map((loc) => ({
+        ...loc,
+        status: getLocationStatus(loc.id),
+      }))
+    );
+  }, [filteredLocations]);
 
   return (
     <aside style={styles.sidebar}>
