@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "../lib/supabase";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import Sidebar from "../components/Sidebar";
@@ -26,8 +27,34 @@ const ICONS = {
   inaccessible: makeIcon("#ef4444"),
 };
 
+// prefMap
+const PREF_MAP = {
+  lift_access:    "lift",
+  ramp_access:    "ramp",
+  wide_paths:     "wide_path",
+  tactile_paving: "tactile_paving",
+  high_noise:     "high_noise",
+  high_contrast:  "high_contrast",
+  text_to_speech: "text_to_speech",
+  crowded_areas:  "crowded_areas",
+};
+
+
 // markerCompenent
-function BuildingMarker({ building }) {
+function BuildingMarker({ building, accessFeatures, userPrefs }) {
+  const buildingFeatures = accessFeatures.filter(
+    (f) => String(f.location_id) === String(building.id)
+  );
+ 
+  const relevantFeatures = userPrefs
+    ? buildingFeatures.filter((f) =>
+        Object.entries(PREF_MAP).some(
+          ([prefKey, featureType]) =>
+            f.type === featureType && userPrefs[prefKey] === true
+        )
+      )
+    : buildingFeatures;
+ 
   return (
     <Marker
       position={[building.lat, building.lng]}
@@ -36,7 +63,15 @@ function BuildingMarker({ building }) {
       <Popup>
         <b>{building.name}</b>
         <br />
-        {building.description}
+        {relevantFeatures.length === 0 ? (
+          <span style={{ color: "#888" }}>No relevant features found.</span>
+        ) : (
+          relevantFeatures.map((f) => (
+            <div key={f.id} style={{ marginTop: 4 }}>
+              <b>{f.type.replace(/_/g, " ")}</b>: {f.description} — {f.status}
+            </div>
+          ))
+        )}
       </Popup>
     </Marker>
   );
@@ -46,6 +81,29 @@ function BuildingMarker({ building }) {
 export default function Map() {
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [locations, setLocations] = useState([]);
+  const [accessFeatures, setAccessFeatures]     = useState([]);
+  const [userPrefs, setUserPrefs]               = useState(null);
+ 
+  useEffect(() => {
+    async function fetchExtras() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+ 
+      const [featRes, prefRes] = await Promise.all([
+        supabase.from("accessibility_features").select("*"),
+        supabase
+          .from("accessibility_preferences")
+          .select("*")
+          .eq("user_id", user.id)
+          .single(),
+      ]);
+ 
+      if (featRes.data) setAccessFeatures(featRes.data);
+      if (prefRes.data) setUserPrefs(prefRes.data);
+    }
+    fetchExtras();
+  }, []);
+ 
 
   return (
     <div style={{ display: "flex", height: "100%", overflow: "hidden" }}>
@@ -69,10 +127,15 @@ export default function Map() {
             attribution="© OpenStreetMap contributors"
           />
           {locations.map((b) =>
-            b.lat && b.lng ? (
-              <BuildingMarker key={b.id} building={b} />
-            ) : null
-          )}
+          b.lat && b.lng ? (
+          <BuildingMarker
+          key={b.id}
+          building={b}
+          accessFeatures={accessFeatures}
+          userPrefs={userPrefs}
+          />
+        ) : null
+)}
         </MapContainer>
       </div>
 
