@@ -1,33 +1,49 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useState, useEffect } from 'react'
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import {supabase} from './lib/supabase';
+import { useAuth } from './contexts/AuthContext'
 
-import Map from './pages/Map';
-import Reports from './pages/Reports';
-import UserProfile from './pages/UserProfile';
-import Moderation from './pages/Moderation';
-import SignOut from './pages/signout';
-import Notification from './pages/Notification';
+import './App.css'
+import Map from './pages/Map'
+import Report from './pages/Reports'
+import UserProfile from './pages/UserProfile'
+import LogIn from './pages/LogIn'
+import SignUp from './pages/SignUp'
 
-import Navbar from './components/Navbar';
-
-function Home() {
-
-  return (
-    <div>hello</div>
-  )
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth()
+  const navigate = useNavigate()
+  if (loading) return null          // wait for session check
+  if (!user)   return <Navigate to="/logIn" replace />
+  return children
 }
 
 function App() {
 
-
   return (
 
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/map" element={<Map />} />
-      <Route path="/userProfile" element={<UserProfile />} />
-      <Route path="/report" element={<Report />} />
+      <Route path="/" />
+      <Route path='/logIn' element={<LogIn />} />
+      <Route path='/signUp' element={<SignUp />} />
 
+      <Route path="/map" element={
+        <ProtectedRoute>
+          <Map />
+        </ProtectedRoute>
+      } />
+
+      <Route path="/userProfile" element={
+        <ProtectedRoute>
+          <UserProfile />
+        </ProtectedRoute>
+      } />
+
+      <Route path="/report" element={
+        <ProtectedRoute>
+          <Report />
+        </ProtectedRoute>
+      } />
     </Routes>
 
   )
