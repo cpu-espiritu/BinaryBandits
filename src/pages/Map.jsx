@@ -1,120 +1,8 @@
 import { useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
- 
-// UIstyles
-const STYLES = `
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
- 
-  :root {
-    --bg:        #0d1117;
-    --surface:   #161b22;
-    --border:    #30363d;
-    --text:      #e6edf3;
-    --accent:    #58a6ff;
-    --nav-h:     52px;
-    --sidebar-w: 260px;
-    --surface2:  #1c2330;
-    --muted:     #8b949e;
-    --green:     #3fb950;
-    --amber:     #d29922;
-    --red:       #f85149;
-    --radius:    8px;
-    
-  }
- 
-  body { background: var(--bg); color: var(--text); font-family: sans-serif; }
- 
-  .am-root { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
- 
-  /* topbar */
-  .am-nav {
-    height: var(--nav-h);
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    padding: 0 16px;
-    flex-shrink: 0;
-    z-index: 1000;
-  }
-  .am-nav-logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: monospace;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--accent);
-    text-decoration: none;
-  }
- 
-  /* body*/
-  .am-body { display: flex; flex: 1; overflow: hidden; }
- 
-  /* sidebar */
-  .am-sidebar {
-    width: var(--sidebar-w);
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .am-sidebar-inner {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 12px;
-  }
-  .am-sidebar-inner::-webkit-scrollbar { width: 4px; }
-  .am-sidebar-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
- 
-  .am-section-label {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
- 
-  /* locationList */
-  .am-loc-list { display: flex; flex-direction: column; gap: 2px; }
-  .am-loc-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 8px;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: background .12s;
-    border: 1px solid transparent;
-  }
-  .am-loc-item:hover    { background: var(--surface2); }
-  .am-loc-item.selected { background: var(--surface2); border-color: var(--border); }
-  .am-loc-name { font-size: 13px; font-weight: 500; color: var(--text); }
-  .am-loc-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
- 
-  /* statusDot */
-  .am-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
-  .am-dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
-  .am-dot-amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
-  .am-dot-red   { background: var(--red);   box-shadow: 0 0 6px var(--red);   }
- 
- 
-  /* MapPane*/
-  .am-map { flex: 1; position: relative; }
-  .am-map .leaflet-container { height: 100%; width: 100%; }
-`;
- 
-if (typeof document !== "undefined" && !document.getElementById("am-styles")) {
-  const s = document.createElement("style");
-  s.id = "am-styles";
-  s.textContent = STYLES;
-  document.head.appendChild(s);
-}
- 
+
+
 // customMarkerIcon
 function makeIcon(color) {
   const svg = `
@@ -247,6 +135,13 @@ export default function Map() {
                 </div>
               ))}
             </div>
+          </div>
+          {/* mapLegend */}
+          <div className="am-legend">
+            <p className="am-legend-title">Map Legend</p>
+             <div className="am-legend-row"><span className="am-dot am-dot-green" /><span>All features operational</span></div>
+             <div className="am-legend-row"><span className="am-dot am-dot-amber" /><span>Some features under repair</span></div>
+             <div className="am-legend-row"><span className="am-dot am-dot-red"  /><span>Feature inaccessible</span></div>
           </div>
         </aside>
  
