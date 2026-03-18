@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
  
@@ -13,6 +14,13 @@ const STYLES = `
     --accent:    #58a6ff;
     --nav-h:     52px;
     --sidebar-w: 260px;
+    --surface2:  #1c2330;
+    --muted:     #8b949e;
+    --green:     #3fb950;
+    --amber:     #d29922;
+    --red:       #f85149;
+    --radius:    8px;
+    
   }
  
   body { background: var(--bg); color: var(--text); font-family: sans-serif; }
@@ -50,7 +58,50 @@ const STYLES = `
     background: var(--surface);
     border-right: 1px solid var(--border);
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
+  .am-sidebar-inner {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px;
+  }
+  .am-sidebar-inner::-webkit-scrollbar { width: 4px; }
+  .am-sidebar-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+ 
+  .am-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+ 
+  /* locationList */
+  .am-loc-list { display: flex; flex-direction: column; gap: 2px; }
+  .am-loc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background .12s;
+    border: 1px solid transparent;
+  }
+  .am-loc-item:hover    { background: var(--surface2); }
+  .am-loc-item.selected { background: var(--surface2); border-color: var(--border); }
+  .am-loc-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .am-loc-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+ 
+  /* statusDot */
+  .am-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .am-dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .am-dot-amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .am-dot-red   { background: var(--red);   box-shadow: 0 0 6px var(--red);   }
+ 
  
   /* MapPane*/
   .am-map { flex: 1; position: relative; }
@@ -156,6 +207,8 @@ function BuildingMarker({ building }) {
  
 // mapCompenent
 export default function Map() {
+  const [selected, setSelected] = useState(null);
+
   return (
     <div className="am-root">
  
@@ -174,7 +227,28 @@ export default function Map() {
  
       {/* body */}
       <div className="am-body">
-        <aside className="am-sidebar" />
+
+        {/* sidebar */}
+                <aside className="am-sidebar">
+          <div className="am-sidebar-inner">
+            <p className="am-section-label">Locations ({BUILDINGS.length})</p>
+            <div className="am-loc-list">
+              {BUILDINGS.map((b) => (
+                <div
+                  key={b.id}
+                  className={`am-loc-item${selected === b.id ? " selected" : ""}`}
+                  onClick={() => setSelected(b.id)}
+                >
+                  <span className={`am-dot am-dot-${b.status}`} />
+                  <div>
+                    <div className="am-loc-name">{b.name}</div>
+                    <div className="am-loc-desc">{b.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
  
         <div className="am-map">
           <MapContainer
