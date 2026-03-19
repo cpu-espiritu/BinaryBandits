@@ -11,19 +11,18 @@ export default function Moderation (){
     async function fetchReports() {
         const { data, error } = await supabase
             .from("reports")
-            .select("*")
+            .select(`
+                *,
+                accessibility_features (
+                    type,
+                    location_id,
+                    locations (name)
+                )
+            `)
             .order("date_submitted", { ascending: false });
 
         if (!error) setReports(data);
-
-        // have reports but need to fetch name of user that sent request and name of feature from user id.
-        
-        
-}
-
-  async function fetchUserFromId() {
-    
-  }
+    }
 
     async function approveReport(id) {
     await supabase
