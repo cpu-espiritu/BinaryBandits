@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from 'react'
+import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import {supabase} from './lib/supabase';
 import { useAuth } from './contexts/AuthContext'
 
@@ -22,15 +22,35 @@ function ProtectedRoute({ children }) {
 }
 
 function App() {
+  const scrollRef = useRef(null);
+
+  // Simple scroll to top effect
+  const location = useLocation();
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
       <Navbar />
-      <div style={{ flex: 1, overflow: 'hidden' }}>
+      <div 
+        ref={scrollRef}
+        style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', width: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}
+      >
         <Routes>
-          <Route path="/" />
-          <Route path='/logIn' element={<LogIn />} />
-          <Route path='/signUp' element={<SignUp />} />
+          <Route path="/" element={<Navigate to="/map" replace />} />
+          <Route path='/logIn' element={
+            <div style={{ height: '100%', width: '100%' }}>
+              <LogIn />
+            </div>
+          } />
+          <Route path='/signUp' element={
+            <div style={{ height: '100%', width: '100%' }}>
+              <SignUp />
+            </div>
+          } />
 
           <Route path="/map" element={
             <ProtectedRoute>
@@ -42,25 +62,33 @@ function App() {
 
           <Route path="/userProfile" element={
             <ProtectedRoute>
-              <UserProfile />
+              <div style={{ height: '100%', width: '100%' }}>
+                <UserProfile />
+              </div>
             </ProtectedRoute>
           } />
 
           <Route path="/report" element={
             <ProtectedRoute>
-              <Report />
+              <div style={{ height: '100%', width: '100%' }}>
+                <Report />
+              </div>
             </ProtectedRoute>
           } />
 
           <Route path="/moderation" element={
             <ProtectedRoute>
-              <Moderation />
+              <div style={{ height: '100%', width: '100%' }}>
+                <Moderation />
+              </div>
             </ProtectedRoute>
           } />
 
           <Route path="/notification" element={
             <ProtectedRoute>
-              <Notification />
+              <div style={{ height: '100%', width: '100%' }}>
+                <Notification />
+              </div>
             </ProtectedRoute>
           } />
         </Routes>

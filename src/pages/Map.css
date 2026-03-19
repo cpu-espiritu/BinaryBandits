@@ -114,5 +114,14 @@
 .am-legend-row { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
 
 /* mapPane */
-.am-map { flex: 1; position: relative; }
-.am-map .leaflet-container { height: 100%; width: 100%; }
+.am-map { 
+  flex: 1; 
+  position: relative; 
+  background: var(--bg);
+  height: 100%;
+  width: 100%;
+}
+.am-map .leaflet-container { 
+  height: 100%; 
+  width: 100%; 
+}

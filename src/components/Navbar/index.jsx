@@ -26,7 +26,7 @@ export default function Navbar() {
   return (
     <Nav role="navigation" aria-label="Primary">
       <NavContainer>
-        <NavLogo to="/report" onClick={closeMenu}>AccessMap</NavLogo>
+        <NavLogo to="/report" onClick={closeMenu}></NavLogo>
 
         <MobileIconButton onClick={toggle} aria-expanded={isOpen}>
           <span aria-hidden="true">{isOpen ? '✕' : '☰'}</span>
@@ -45,9 +45,8 @@ export default function Navbar() {
           <NavItem>
             <NavLinkStyled to="/moderation" onClick={closeMenu}>Moderation</NavLinkStyled>
           </NavItem>
-          <NavItem>
-            <NavLinkStyled to="/notification" onClick={closeMenu}>Notifications</NavLinkStyled>
-          </NavItem>
+
+
           <NavItem>
             <SignOutButton onClick={handleLogout}>Log Out</SignOutButton>
           </NavItem>

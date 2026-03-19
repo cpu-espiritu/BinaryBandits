@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 
 const STATUS_OPTIONS = [
@@ -152,9 +152,10 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
     return possibleNames.includes(preferenceLabel);
   }
 
+  const filteredLocations = useMemo(() => {
   const anyFeatureFilterOff = Object.values(featureFilters).some((value) => !value);
 
-  const filteredLocations = locations.filter((location) => {
+  return locations.filter((location) => {
     const locationStatus = getLocationStatus(location.id);
     if (!statusFilters[locationStatus]) {
       return false;
@@ -188,6 +189,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
       getLocationDescription(location).toLowerCase().includes(query)
     );
   });
+  }, [locations, statusFilters, featureFilters, preferences, searchQuery, accessFeatures]);
 
   function toggleStatus(id) {
     setStatusFilters((current) => ({ ...current, [id]: !current[id] }));
@@ -219,7 +221,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
         status: getLocationStatus(loc.id),
       }))
     );
-  }, [filteredLocations]);
+  }, [filteredLocations, onLocationsLoaded]);
 
   return (
     <aside style={styles.sidebar}>

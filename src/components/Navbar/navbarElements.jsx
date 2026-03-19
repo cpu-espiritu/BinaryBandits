@@ -14,12 +14,11 @@ const colors = {
 export const Nav = styled.nav`
   background: ${colors.bg};
   color: ${colors.fg};
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: relative;
   width: 100%;
   z-index: 1000;
   border-bottom: 1px solid rgba(255,255,255,0.08);
+  flex-shrink: 0;
 `;
 
 export const NavContainer = styled.div`
