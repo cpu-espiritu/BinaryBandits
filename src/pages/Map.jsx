@@ -43,29 +43,67 @@ const PREF_MAP = {
 
 // markerCompenent
 function BuildingMarker({ building, accessFeatures, userPrefs }) {
+  const [showAll, setShowAll] = useState(false);
+
   const buildingFeatures = accessFeatures.filter(
     (f) => String(f.location_id) === String(building.id)
   );
-  
-  // Show all features for now to ensure nothing is hidden due to mismatching types
-  const relevantFeatures = buildingFeatures;
- 
+
+  const relevantFeatures = userPrefs
+    ? buildingFeatures.filter((f) =>
+        Object.entries(PREF_MAP).some(
+          ([prefKey, featureType]) =>
+            f.type === featureType && userPrefs[prefKey] === true
+        )
+      )
+    : buildingFeatures;
+
+  const otherFeatures = buildingFeatures.filter(
+    (f) => !relevantFeatures.includes(f)
+  );
+
   return (
     <Marker
       position={[building.lat, building.lng]}
       icon={ICONS[building.status] || ICONS.operational}
     >
       <Popup>
-        <b>{building.name}</b>
-        <br />
+        <b style={{ fontSize: 14 }}>{building.name}</b>
+
+        {/* userPreferences */}
+        <p style={{ margin: "8px 0 4px", fontSize: 11, fontWeight: 700, color: "#888", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          User Preferences
+        </p>
         {relevantFeatures.length === 0 ? (
-          <span style={{ color: "#888" }}>No features recorded.</span>
+          <span style={{ color: "#888", fontSize: 12 }}>No matching preferences found.</span>
         ) : (
           relevantFeatures.map((f) => (
-            <div key={f.id} style={{ marginTop: 4 }}>
+            <div key={f.id} style={{ fontSize: 12, marginBottom: 3 }}>
               <b>{f.type.replace(/_/g, " ")}</b>: {f.description} — {f.status}
             </div>
           ))
+        )}
+
+        {/* showAllToggle */}
+        {otherFeatures.length > 0 && (
+          <>
+            <button
+              onClick={() => setShowAll((v) => !v)}
+              style={{ marginTop: 8, background: "none", border: "none", color: "#3b82f6", fontSize: 12, cursor: "pointer", padding: 0 }}
+            >
+              {showAll ? "Hide ▲" : `Show all features (${otherFeatures.length}) ▼`}
+            </button>
+
+            {showAll && (
+              <div style={{ marginTop: 6, borderTop: "1px solid #eee", paddingTop: 6 }}>
+                {otherFeatures.map((f) => (
+                  <div key={f.id} style={{ fontSize: 12, marginBottom: 3 }}>
+                    <b>{f.type.replace(/_/g, " ")}</b>: {f.description} — {f.status}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </Popup>
     </Marker>
