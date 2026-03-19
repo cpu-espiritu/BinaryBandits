@@ -30,13 +30,13 @@ function ToggleButton({name, userNeed, setUserNeed}) {
                 borderRadius: '20px',
                 cursor: 'pointer',
                 transition: 'background 0.3s',
-                padding: '5px',
+                padding: '2px',
             }}>
             
             <div
             style={{
-                width: '20px',
-                height: '20px',
+                width: '16px',
+                height: '16px',
                 background: '#EEE',
                 borderRadius: '20px',
                 transform: `translateX(${userNeed ? 15 : 0}px`,
@@ -153,52 +153,57 @@ export default function UserProfile() {
     }
 
     return (
-        <div>
-            <div>
-                <h3>User Profile</h3>   
-                <h5>Accessibility Preferences</h5> 
-                <h5>Welcome {name}!</h5>
+        <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            width: '100%',
+            height: '100%',
+            padding: '20px'
+        }}>
+            <div style={{
+                padding: '40px',
+                border: '1px solid #CCC',
+                borderRadius: '20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '15px',
+                width: '100%',
+                maxWidth: '400px',
+                backgroundColor: '#fff',
+                boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+            }}>
+                <h2 style={{textAlign: 'center', margin: 0}}>User Profile</h2>
+                <h4 style={{textAlign: 'center', margin: 0, fontWeight: 'normal'}}>Welcome {name}!</h4>
+                
+                <h5 style={{margin: 0, marginTop: '10px', textAlign: 'center'}}>Accessibility Preferences</h5> 
             
-            <div>
+            <div style={{display: 'flex', flexDirection: 'column', gap: '0'}}>
                 <ToggleButton name={"Lift access"} userNeed={liftAccess} setUserNeed={setLiftAccess}/>
-            </div>
-
-            <div> 
                 <ToggleButton name={"Ramp access"}userNeed={rampAccess} setUserNeed={setRampAccess}/>
-            </div>
-
-            <div>
                 <ToggleButton name={"Wide path"} userNeed={widePaths} setUserNeed={setWidePaths}/>
-            </div>
-
-            <div>
                 <ToggleButton name={"Tactile paving"} userNeed={tactilePaving} setUserNeed={setTactilePaving}/>
-            </div>
-
-            <div>
                 <ToggleButton name={"Automatic doors"} userNeed={highNoise} setUserNeed={setHighNoise}/>
-            </div>
-
-            <div>
                 <ToggleButton name={"High contrast"} userNeed={highContrast} setUserNeed={setHighContrast}/>
-            </div>
-
-            <div>
                 <ToggleButton name={"Text to speech"} userNeed={textToSpeech} setUserNeed={setTextToSpeech}/>
-            </div>
-            <div>
                 <ToggleButton name={"Avoid crowds"} userNeed={avoidCrowds} setUserNeed={setAvoidCrowds}/>
             </div>
 
 
-            <button onClick={setUserNeeds}>Save preferences</button>
-            <button onClick={async () => {
-                // use sign out from AuthContext
-                await signOut()
-                navigate('/logIn')
-            }}>Log out</button>
-            
-            </div>
+            <button 
+                onClick={setUserNeeds}
+                style={{
+                    padding: '12px',
+                    borderRadius: '8px',
+                    background: '#0088ff',
+                    color: 'white',
+                    border: 'none',
+                    cursor: 'pointer',
+                    marginTop: '10px',
+                    fontWeight: 'bold',
+                    fontSize: '1em'
+                }}
+            >Save preferences</button>
         </div>
-    )
+    </div>)
 }

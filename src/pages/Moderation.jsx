@@ -15,7 +15,15 @@ export default function Moderation (){
             .order("date_submitted", { ascending: false });
 
         if (!error) setReports(data);
+
+        // have reports but need to fetch name of user that sent request and name of feature from user id.
+        
+        
 }
+
+  async function fetchUserFromId() {
+    
+  }
 
     async function approveReport(id) {
     await supabase
@@ -47,8 +55,13 @@ return(
         }}
 
         >
-         <p><strong>Status:</strong> {r.status}</p>
-         <p><strong>Description:</strong> {r.description}</p>
+          <p><strong>Status:</strong> {r.status}</p>
+          <p><strong>Description:</strong> {r.description}</p>
+          <p><strong>Description:</strong> {r.description}</p>
+          <p><strong>Description:</strong> {r.description}</p>
+          <p><strong>Description:</strong> {r.description}</p>
+          <p><strong>Description:</strong> {r.description}</p> 
+
 
          <button onClick={() => approveReport(r.id)}>
         Approve
