@@ -69,7 +69,7 @@ export default function Reports({ onBack }) {
 
   // ── Styles ─────────────────────────────────────────────────────────────────
   const s = {
-    page:     { maxWidth: 560, padding: "1.5rem 0 3rem", fontFamily: "system-ui, sans-serif" },
+    page:     { maxWidth: 560, padding: "1.5rem 0 3rem", fontFamily: "system-ui, sans-serif" , display: 'flex', position: 'relative', alignContent: 'center', flexDirection: 'column',},
     back:     { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#888", background: "none", border: "none", cursor: "pointer", marginBottom: "1.5rem", padding: 0 },
     h1:       { fontSize: 22, fontWeight: 500, color: "#111", marginBottom: 4 },
     sub:      { fontSize: 13, color: "#888", marginBottom: "2rem" },

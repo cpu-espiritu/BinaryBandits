@@ -2,6 +2,7 @@ import React, {useState, useEffect} from "react";
 import {supabase} from '../lib/supabase';
 import {useNavigate} from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext';
+import './Map.css';
 
 // toggle button for user needs
 function ToggleButton({name, userNeed, setUserNeed}) {
@@ -12,38 +13,39 @@ function ToggleButton({name, userNeed, setUserNeed}) {
     
     return (
     <div style={{
-        borderTop: '1px solid #ccc',
+        borderTop: '1px solid var(--border)',
         display: 'flex',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        paddingTop: '6px',
-        paddingBottom: '6px'
-
+        alignItems: 'center',
+        paddingTop: '12px',
+        paddingBottom: '12px',
+        color: 'var(--text)'
     }}>
-        <div>{name}</div>
+        <div style={{fontWeight: '500'}}>{name}</div>
         <div 
             onClick={handleClick}
             style={{
-                width: '35px',
-                height: '20px',
-                background: userNeed? '#10AAFF' : '#ccc',
-                borderRadius: '20px',
+                width: '44px',
+                height: '24px',
+                background: userNeed ? 'var(--accent)' : 'var(--border)',
+                borderRadius: '12px',
                 cursor: 'pointer',
-                transition: 'background 0.3s',
+                transition: 'background 0.3s ease',
                 padding: '2px',
+                boxSizing: 'border-box'
             }}>
             
             <div
             style={{
-                width: '16px',
-                height: '16px',
-                background: '#EEE',
-                borderRadius: '20px',
-                transform: `translateX(${userNeed ? 15 : 0}px`,
-                transition: 'transform 0.3s'
-            }}>
-                
-            </div>
+                width: '20px',
+                height: '20px',
+                background: '#fff',
+                borderRadius: '50%',
+                transform: `translateX(${userNeed ? 20 : 0}px)`,
+                transition: 'transform 0.3s ease',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+            }} />
         </div>
     </div>
     )
@@ -159,24 +161,26 @@ export default function UserProfile() {
             alignItems: 'center',
             width: '100%',
             height: '100%',
-            padding: '20px'
+            padding: '20px',
+            backgroundColor: 'var(--bg)',
+            color: 'var(--text)'
         }}>
             <div style={{
                 padding: '40px',
-                border: '1px solid #CCC',
-                borderRadius: '20px',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '15px',
                 width: '100%',
                 maxWidth: '400px',
-                backgroundColor: '#fff',
-                boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+                backgroundColor: 'var(--surface)',
+                boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
             }}>
-                <h2 style={{textAlign: 'center', margin: 0}}>User Profile</h2>
-                <h4 style={{textAlign: 'center', margin: 0, fontWeight: 'normal'}}>Welcome {name}!</h4>
+                <h2 style={{textAlign: 'center', margin: 0, color: 'var(--text)'}}>User Profile</h2>
+                <h4 style={{textAlign: 'center', margin: 0, fontWeight: 'normal', color: 'var(--muted)'}}>Welcome {name}!</h4>
                 
-                <h5 style={{margin: 0, marginTop: '10px', textAlign: 'center'}}>Accessibility Preferences</h5> 
+                <h5 style={{margin: 0, marginTop: '10px', textAlign: 'center', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>Accessibility Preferences</h5> 
             
             <div style={{display: 'flex', flexDirection: 'column', gap: '0'}}>
                 <ToggleButton name={"Lift access"} userNeed={liftAccess} setUserNeed={setLiftAccess}/>
@@ -194,16 +198,19 @@ export default function UserProfile() {
                 onClick={setUserNeeds}
                 style={{
                     padding: '12px',
-                    borderRadius: '8px',
-                    background: '#0088ff',
+                    borderRadius: 'var(--radius)',
+                    background: 'var(--green)',
                     color: 'white',
-                    border: 'none',
+                    border: '1px solid rgba(255,255,255,0.1)',
                     cursor: 'pointer',
                     marginTop: '10px',
                     fontWeight: 'bold',
                     fontSize: '1em'
                 }}
             >Save preferences</button>
+
+
+            </div>
         </div>
-    </div>)
+    )
 }
