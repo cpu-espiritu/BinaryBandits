@@ -48,8 +48,8 @@ export default function Moderation (){
                 message:   "Your report has been approved and the feature status has been updated."
             })
         }
-  fetchReports()
-}
+        fetchReports()
+    }
 
 async function rejectReport(id) {
     const report = reports.find(r => r.id === id)
