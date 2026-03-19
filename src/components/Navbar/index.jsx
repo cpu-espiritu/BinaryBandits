@@ -45,8 +45,6 @@ export default function Navbar() {
           <NavItem>
             <NavLinkStyled to="/moderation" onClick={closeMenu}>Moderation</NavLinkStyled>
           </NavItem>
-
-
           <NavItem>
             <SignOutButton onClick={handleLogout}>Log Out</SignOutButton>
           </NavItem>

@@ -1,8 +1,186 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+import { useAuth } from "../contexts/AuthContext";
+
 export default function Notification() {
+  const { user } = useAuth();
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+
+    // initial fetch notifications
+    fetchNotifications();
+
+    // real-time subscription
+    const channel = supabase
+      .channel("notifications-page")
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "notifications",
+        filter: `user_id=eq.${user.id}`,
+      },
+      (payload) => {
+        // prepend new notification to top of list instantly
+        setNotifications((prev) => [payload.new, ...prev]);
+      })
+      .subscribe();
+
+    // cleanup subscription
+    return () => channel.unsubscribe();
+  }, [user]);
+
+  async function fetchNotifications() {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("notifications")
+      .select(`
+        *,
+        reports (
+          description,
+          status,
+          accessibility_features (
+            type,
+            locations ( name )
+          )
+        )
+      `)
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (!error) setNotifications(data);
+    setLoading(false);
+  }
+
+  async function markAsRead(id) {
+    await supabase
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("id", id);
+
+    // Update local state immediately without re-fetching
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
+    );
+  }
+
+  async function markAllAsRead() {
+    await supabase
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("user_id", user.id);
+
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+  }
+
+  async function deleteNotification(id) {
+    await supabase
+      .from("notifications")
+      .delete()
+      .eq("id", id);
+
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  }
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
+
   return (
-    <div style={{ height: '100%', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-      <h1>Notifications</h1>
-      <p>This is a simple notification page.</p>
+    <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px" }}>
+      <div style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: "20px"
+      }}>
+        <h1>
+          Notifications
+          {unreadCount > 0 && (
+            <span style={{
+              marginLeft: "10px",
+              background: "red",
+              color: "white",
+              borderRadius: "50%",
+              padding: "2px 8px",
+              fontSize: "14px"
+            }}>
+              {unreadCount}
+            </span>
+          )}
+        </h1>
+
+        {unreadCount > 0 && (
+          <button onClick={markAllAsRead} style={{ cursor: "pointer" }}>
+            Mark all as read
+          </button>
+        )}
+      </div>
+
+      {notifications.length === 0 ? (
+        <p style={{ color: "#999" }}>No notifications yet.</p>
+      ) : (
+        notifications.map((n) => (
+          <div key={n.id} style={{
+            border: "1px solid #ccc",
+            borderLeft: n.is_read ? "1px solid #ccc" : "4px solid #0088ff",
+            borderRadius: "8px",
+            padding: "14px",
+            marginBottom: "10px",
+            background: n.is_read ? "white" : "#f0f7ff",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            gap: "10px"
+          }}>
+            <div style={{ flex: 1 }}>
+              {/* Notification message */}
+              <p style={{ margin: "0 0 6px 0" }}>{n.message}</p>
+
+              {/* Related report info from the join */}
+              {n.reports && (
+                <p style={{ margin: "0 0 6px 0", fontSize: "13px", color: "#666" }}>
+                  {n.reports.accessibility_features?.locations?.name} —{" "}
+                  {n.reports.accessibility_features?.type}
+                </p>
+              )}
+
+              {/* Timestamp */}
+              <p style={{ margin: 0, fontSize: "12px", color: "#999" }}>
+                {new Date(n.created_at).toLocaleString()}
+              </p>
+            </div>
+
+            {/* Action buttons */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              {!n.is_read && (
+                <button
+                  onClick={() => markAsRead(n.id)}
+                  style={{ fontSize: "12px", cursor: "pointer" }}
+                >
+                  Mark read
+                </button>
+              )}
+              <button
+                onClick={() => deleteNotification(n.id)}
+                style={{
+                  fontSize: "12px",
+                  cursor: "pointer",
+                  background: "none",
+                  color: "red",
+                  border: "1px solid red",
+                  borderRadius: "4px",
+                  padding: "2px 6px"
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))
+      )}
     </div>
   );
 }
