@@ -68,44 +68,77 @@ function BuildingMarker({ building, accessFeatures, userPrefs }) {
       icon={ICONS[building.status] || ICONS.operational}
     >
       <Popup>
-        <b style={{ fontSize: 14 }}>{building.name}</b>
+  <div style={{ minWidth: 220, fontFamily: "sans-serif" }}>
+    
+    {/* title */}
+    <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10, paddingBottom: 8, borderBottom: "1px solid #eee" }}>
+      {building.name}
+    </div>
 
-        {/* userPreferences */}
-        <p style={{ margin: "8px 0 4px", fontSize: 11, fontWeight: 700, color: "#888", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-          User Preferences
-        </p>
-        {relevantFeatures.length === 0 ? (
-          <span style={{ color: "#888", fontSize: 12 }}>No matching preferences found.</span>
-        ) : (
-          relevantFeatures.map((f) => (
-            <div key={f.id} style={{ fontSize: 12, marginBottom: 3 }}>
-              <b>{f.type.replace(/_/g, " ")}</b>: {f.description} — {f.status}
-            </div>
-          ))
+    {/* userPreferences */}
+    <div style={{ fontSize: 10, fontWeight: 700, color: "#888", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 }}>
+      User Preferences
+    </div>
+
+    {relevantFeatures.length === 0 ? (
+      <div style={{ color: "#aaa", fontSize: 12, marginBottom: 8 }}>No matching preferences.</div>
+    ) : (
+      <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8 }}>
+        <tbody>
+          {relevantFeatures.map((f) => (
+            <tr key={f.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
+              <td style={{ padding: "5px 8px 5px 0", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", textTransform: "capitalize" }}>
+                {f.type.replace(/_/g, " ")}
+              </td>
+              <td style={{ padding: "5px 8px", fontSize: 12, color: "#555" }}>
+                {f.description}
+              </td>
+              <td style={{ padding: "5px 0", fontSize: 11, whiteSpace: "nowrap", fontWeight: 600,
+                color: f.status === "operational" ? "#22c55e" : f.status === "under_repair" ? "#f59e0b" : "#ef4444"
+              }}>
+                {f.status.replace(/_/g, " ")}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+
+    {/* showAllToggle */}
+    {otherFeatures.length > 0 && (
+      <>
+        <button
+          onClick={() => setShowAll((v) => !v)}
+          style={{ background: "none", border: "none", color: "#3b82f6", fontSize: 12, cursor: "pointer", padding: "4px 0", marginBottom: 4 }}
+        >
+          {showAll ? "Hide ▲" : `Show all features (${otherFeatures.length}) ▼`}
+        </button>
+
+        {showAll && (
+          <table style={{ width: "100%", borderCollapse: "collapse", borderTop: "1px solid #eee", paddingTop: 6 }}>
+            <tbody>
+              {otherFeatures.map((f) => (
+                <tr key={f.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
+                  <td style={{ padding: "5px 8px 5px 0", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", textTransform: "capitalize" }}>
+                    {f.type.replace(/_/g, " ")}
+                  </td>
+                  <td style={{ padding: "5px 8px", fontSize: 12, color: "#555" }}>
+                    {f.description}
+                  </td>
+                  <td style={{ padding: "5px 0", fontSize: 11, whiteSpace: "nowrap", fontWeight: 600,
+                    color: f.status === "operational" ? "#22c55e" : f.status === "under_repair" ? "#f59e0b" : "#ef4444"
+                  }}>
+                    {f.status.replace(/_/g, " ")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
-
-        {/* showAllToggle */}
-        {otherFeatures.length > 0 && (
-          <>
-            <button
-              onClick={() => setShowAll((v) => !v)}
-              style={{ marginTop: 8, background: "none", border: "none", color: "#3b82f6", fontSize: 12, cursor: "pointer", padding: 0 }}
-            >
-              {showAll ? "Hide ▲" : `Show all features (${otherFeatures.length}) ▼`}
-            </button>
-
-            {showAll && (
-              <div style={{ marginTop: 6, borderTop: "1px solid #eee", paddingTop: 6 }}>
-                {otherFeatures.map((f) => (
-                  <div key={f.id} style={{ fontSize: 12, marginBottom: 3 }}>
-                    <b>{f.type.replace(/_/g, " ")}</b>: {f.description} — {f.status}
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-      </Popup>
+      </>
+    )}
+  </div>
+</Popup>
     </Marker>
   );
 }
