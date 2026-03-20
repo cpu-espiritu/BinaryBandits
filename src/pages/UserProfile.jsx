@@ -1,15 +1,11 @@
-import React, {useState, useEffect} from "react";
+import {useState, useEffect} from "react";
 import {supabase} from '../lib/supabase';
 import {useNavigate} from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import './Map.css';
 
 // toggle button for user needs
 function ToggleButton({name, userNeed, setUserNeed}) {
-
-    const handleClick = () => {
-        setUserNeed(!userNeed);
-    }
     
     return (
     <div style={{
@@ -76,7 +72,6 @@ export default function UserProfile() {
             if (user.user_metadata?.full_name) {
                 setName(user.user_metadata.full_name)
             }
-
             getUserNeeds(user.id)
         } else {
             // shouldn't need to do anything here because of protected route
@@ -86,9 +81,7 @@ export default function UserProfile() {
 
     // fetch from supabase
     const getUserNeeds = async (userIdToFetch) => {
-
          if (!userIdToFetch) {
-             console.error("user id error")
              return
          }
 
@@ -99,7 +92,6 @@ export default function UserProfile() {
              .maybeSingle()
              
         if (error) {
-            console.error("error!", error)
             return
         }
 
@@ -120,7 +112,7 @@ export default function UserProfile() {
     const setUserNeeds = async () => {
         if (!user) return;
 
-        const {data, error} = await supabase
+        const {error} = await supabase
             .from('accessibility_preferences')
             .upsert({
                 user_id: user.id,
@@ -136,7 +128,7 @@ export default function UserProfile() {
             .select()
 
         if (error) {
-            console.error("error!", error)
+            return
         } else {
             alert("User needs updated")
         }
@@ -144,14 +136,8 @@ export default function UserProfile() {
 
 
     const handleSignOut = async () => { 
-        const { error } = await supabase.auth.signOut();
-
-        if (error) {
-            console.error("Error signing out: ",error.message)
-
-        } else {
-            navigate('/login')
-        }
+        await signOut()
+        navigate('/logIn')
     }
 
     return (
@@ -213,4 +199,3 @@ export default function UserProfile() {
             </div>
         </div>
     )
-}

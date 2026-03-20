@@ -1,17 +1,26 @@
+<<<<<<< HEAD
 import { useState, useEffect, useRef } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import {supabase} from './lib/supabase';
 import { useAuth } from './contexts/AuthContext'
 
+=======
+>>>>>>> main
 import './App.css'
 import Navbar from './components/Navbar'
 import Map from './pages/Map'
 import Report from './pages/Reports'
 import UserProfile from './pages/UserProfile'
+<<<<<<< HEAD
 import Moderation from './pages/Moderation'
 import Notification from './pages/Notification'
 import LogIn from './pages/LogIn'
 import SignUp from './pages/SignUp'
+=======
+import { Routes, Route } from "react-router-dom";
+import { AuthProvider } from './contexts/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+>>>>>>> main
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -33,6 +42,7 @@ function App() {
   }, [location.pathname]);
 
   return (
+<<<<<<< HEAD
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
       <Navbar />
       <div 
@@ -67,6 +77,21 @@ function App() {
               </div>
             </ProtectedRoute>
           } />
+=======
+    <AuthProvider>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/map" element={<Map />} />
+        <Route path="/userProfile" element={
+          <ProtectedRoute>
+            <UserProfile />
+          </ProtectedRoute>
+        } />
+        <Route path="/report" element={<Report />} />
+
+      </Routes>
+    </AuthProvider>
+>>>>>>> main
 
           <Route path="/report" element={
             <ProtectedRoute>
