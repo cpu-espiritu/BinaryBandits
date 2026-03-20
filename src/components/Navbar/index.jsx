@@ -5,12 +5,18 @@ import {
 } from './navbarElements';
 import { supabase } from '../../lib/supabase';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const navigate = useNavigate();
+  const { user } = useAuth();
+
   const toggle = () => setIsOpen(o => !o);
   const closeMenu = () => setIsOpen(false);
+
+  
 
   const handleLogout = async () => {
     try {
@@ -44,6 +50,9 @@ export default function Navbar() {
           </NavItem>
           <NavItem>
             <NavLinkStyled to="/moderation" onClick={closeMenu}>Moderation</NavLinkStyled>
+          </NavItem>
+          <NavItem>
+            <NavLinkStyled to="/notification" onClick={closeMenu}>Notification</NavLinkStyled>
           </NavItem>
           <NavItem>
             <SignOutButton onClick={handleLogout}>Log Out</SignOutButton>
