@@ -16,9 +16,7 @@ export default function Moderation (){
                 accessibility_features (
                     type,
                     location_id,
-                    locations (name)
-                )
-            `)
+                    locations (name))`)
             .order("date_submitted", { ascending: false });
 
         if (!error) setReports(data);
@@ -68,6 +66,22 @@ async function rejectReport(id) {
         })
     }
     fetchReports()
+}
+
+async function notifyAffectedUsers(featureId, featureType, newStatus, excludeUserId) {
+    
+    // map feature types to their preference column name
+    const typeToPreference = {
+        lift:             "lift_access",
+        ramp:             "ramp_access",
+        wide_path:        "wide_paths",
+        tactile_paving:   "tactile_paving",
+        automatic_door:   "lift_access",
+    }
+    
+    const preferenceColumn = typeToPreference[featureType]
+    if (!preferenceColumn) return  // no matching preference column, skip
+
 }
 
 return (
