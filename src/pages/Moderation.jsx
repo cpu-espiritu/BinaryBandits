@@ -126,7 +126,6 @@ export default function Moderation() {
         ramp:           "ramp_access",
         wide_path:      "wide_paths",
         tactile_paving: "tactile_paving",
-        automatic_door: "automatic_doors",
     }
 
     const preferenceColumn = typeToPreference[featureType]
