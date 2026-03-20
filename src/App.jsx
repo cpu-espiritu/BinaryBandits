@@ -24,6 +24,7 @@ function App() {
   const scrollRef = useRef(null);
   const location = useLocation();
 
+  // Simple scroll to top effect
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
@@ -65,20 +66,6 @@ function App() {
               </div>
             </ProtectedRoute>
           } />
-    <AuthProvider>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/map" element={<Map />} />
-        <Route path="/userProfile" element={
-          <ProtectedRoute>
-            <UserProfile />
-          </ProtectedRoute>
-        } />
-        <Route path="/report" element={<Report />} />
-
-      </Routes>
-    </AuthProvider>
-
           <Route path="/report" element={
             <ProtectedRoute>
               <div style={{ height: '100%', width: '100%' }}>
