@@ -80,8 +80,50 @@ async function notifyAffectedUsers(featureId, featureType, newStatus, excludeUse
     }
     
     const preferenceColumn = typeToPreference[featureType]
-    if (!preferenceColumn) return  // no matching preference column, skip
+    if (!preferenceColumn) return  // skjip if no matching preference column
 
+    // fetch the specific feature and its location name
+    const { data: featureData, error: featureError } = await supabase
+        .from("accessibility_features")
+        .select(`
+        type,
+        description,
+        locations ( name )
+        `)
+        .eq("id", featureId)
+        .single()
+
+    if (featureError || !featureData) return
+
+    const locationName = featureData.locations?.name || "Unknown location"
+    const featureDescription = featureData.description || featureType
+
+    const statusMessages = {
+        inaccessible: `The ${featureType} at ${locationName} is now inaccessible. (${featureDescription})`,
+        under_repair: `The ${featureType} at ${locationName} is under repair. (${featureDescription})`,
+        operational:  `The ${featureType} at ${locationName} is now operational. (${featureDescription})`,
+    } 
+
+    const message = statusMessages[newStatus]
+    if (!message) return
+
+    // find all users who have this preference enabled
+    const { data: affectedUsers, error } = await supabase
+        .from("accessibility_preferences")
+        .select("user_id")
+        .eq(preferenceColumn, true)
+
+    if (error || !affectedUsers?.length) return
+
+    const notifications = affectedUsers
+        .filter(u => u.user_id !== excludeUserId)
+        .map(u => ({
+        user_id:   u.user_id,
+        report_id: null,
+        message:   message,
+    }))
+
+    if (notifications.length === 0) return
 }
 
 return (
