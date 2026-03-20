@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
@@ -59,57 +58,13 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe()
   }, [])
 
-  const signOut = () => supabase.auth.signOut()
-
-  return (
-    <AuthContext.Provider value={{ user, loading, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  )
-}
-
-export const useAuth = () => useContext(AuthContext)
-=======
-import { createContext, useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
-
-const AuthContext = createContext();
-
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    );
-
-    return () => subscription.unsubscribe();
-  }, []);
-
   const signIn = async (email, password) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error };
   };
 
   const signUp = async (email, password) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+    const { error } = await supabase.auth.signUp({ email, password });
     return { error };
   };
 
@@ -118,20 +73,30 @@ export function AuthProvider({ children }) {
     return { error };
   };
 
-  const value = {
-    user,
-    loading,
-    signIn,
-    signUp,
-    signOut,
+  // Update preferences and context state
+  const updateProfile = async (updates) => {
+    if (!user) return { error: 'No user logged in' };
+ 
+    const { error } = await supabase
+      .from('accessibility_preferences')
+      .upsert(
+        { user_id: user.id, ...updates },
+        { onConflict: 'user_id' }
+      );
+ 
+    if (!error) {
+      // Update context immediately
+      setProfile(prev => ({ ...prev, ...updates }));
+    }
+ 
+    return { error };
   };
 
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider value={{ user, profile, role, loading, signIn, signUp, signOut, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-export { AuthContext };
->>>>>>> main
+export const useAuth = () => useContext(AuthContext)
