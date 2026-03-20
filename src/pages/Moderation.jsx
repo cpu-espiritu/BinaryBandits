@@ -16,7 +16,6 @@ export default function Moderation() {
                 table: "reports",
             },
             (payload) => {
-                console.log("New report received:", payload.new)
                 // Fetch full report with joins since payload.new won't have joined data
                 fetchSingleReport(payload.new.id)
             })
@@ -26,14 +25,12 @@ export default function Moderation() {
                 table: "reports",
             },
             (payload) => {
-                console.log("Report updated:", payload.new)
                 // Update the specific report in local state
                 setReports(prev =>
                 prev.map(r => r.id === payload.new.id ? { ...r, status: payload.new.status } : r)
                 )
             })
             .subscribe((status) => {
-                console.log("Moderation subscription status:", status)
             })
 
         return () => channel.unsubscribe()

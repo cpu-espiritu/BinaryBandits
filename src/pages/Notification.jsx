@@ -3,34 +3,29 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 
 export default function Notification() {
-  const { user } = useAuth();
-  const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
+     const { user } = useAuth();
+     const [notifications, setNotifications] = useState([]);
+     const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!user) return;
+     useEffect(() => {
+          if (!user) return
 
-    // initial fetch notifications
-    fetchNotifications();
+          fetchNotifications()
 
-    // real-time subscription
-    const channel = supabase
-      .channel("notifications-page")
-      .on("postgres_changes", {
-        event: "INSERT",
-        schema: "public",
-        table: "notifications",
-        filter: `user_id=eq.${user.id}`,
-      },
-      (payload) => {
-        // prepend new notification to top of list instantly
-        setNotifications((prev) => [payload.new, ...prev]);
-      })
-      .subscribe();
+          const channel = supabase
+          .channel("notifications-page")
+          .on("postgres_changes", {
+               event: "INSERT",
+               schema: "public",
+               table: "notifications",
+               filter: `user_id=eq.${user.id}`,
+          }, (payload) => {
+               setNotifications((prev) => [payload.new, ...prev])
+          })
+          .subscribe()
 
-    // cleanup subscription
-    return () => channel.unsubscribe();
-  }, [user]);
+     return () => channel.unsubscribe()
+}, [user])
 
   async function fetchNotifications() {
     setLoading(true);
@@ -60,7 +55,7 @@ export default function Notification() {
       .update({ is_read: true })
       .eq("id", id);
 
-    // Update local state immediately without re-fetching
+    // update local state
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
     );
