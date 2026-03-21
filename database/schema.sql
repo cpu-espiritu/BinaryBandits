@@ -91,6 +91,7 @@ alter table public.study_spaces enable row level security;
 -- Enable replication on tables that need real-time
 alter publication supabase_realtime add table public.reports;
 alter publication supabase_realtime add table public.accessibility_features;
+alter publication supabase_realtime add table public.notifications;
 
 -- For everyone:
 -- Read locations and features
@@ -125,3 +126,18 @@ create policy "reports_update_mod"   on public.reports for update using (
 create policy "features_update_mod"  on public.accessibility_features for update using (
   exists (select 1 from public.user_roles where user_id = auth.uid() and role = "moderator")
 );
+
+-- Auto-create preferences on sign up
+create or replace function public.handle_new_user()
+returns trigger as $$
+begin
+    insert into public.accessibility_preferences (user_id) values (new.id);
+    insert into public.user_roles (user_id, role) values (new.id, 'user');
+    return new;
+end;
+$$ language plpgsql security definer;
+
+-- Execute insert on sign up
+create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_user();
