@@ -2,81 +2,81 @@ create extension if not exists "uuid-ossp"; -- UUID extension
 
 -- Locations
 create table public.locations (
-    id           uuid primary key default uuid_generate_v4() -- ID values based on random numbers
-    name         text not null,
-    description  text,
-    lat          float not null,
-    lng          float not null,
-    created_at   timestamptz default now()
+    id uuid primary key default uuid_generate_v4() -- ID values based on random numbers
+    name text not null,
+    description text,
+    lat float not null,
+    lng float not null,
+    created_at timestamptz default now()
 )
 
 -- Accessibility features
 create table public.accessibility_features (
-    id          uuid primary key default uuid_generate_v4(),
+    id uuid primary key default uuid_generate_v4(),
     location_id uuid references public.locations(id) on delete cascade,
-    type        text not null,   -- 'lift' | 'ramp' | 'automatic_door' | 'tactile_paving' | 'wide_path' | 'seating' | 'accessible_toilet'
-    status      text not null default 'operational',  -- 'operational' | 'under_repair' | 'inaccessible'
+    type text not null, -- 'lift' | 'ramp' | 'automatic_door' | 'tactile_paving' | 'wide_path' | 'crowded_areas'
+    status text not null default 'operational',  -- 'operational' | 'under_repair' | 'inaccessible'
     description text,
-    created_at  timestamptz default now()
+    created_at timestamptz default now()
 )
 
 -- Accessibility preferences
 create table public.accessibility preferences (
-    id               uuid primary key default uuid_generate_v4(),
-    user_id          uuid references auth.users(id) on delete cascade unique,
-    lift_access      boolean default false,
-    ramp_access      boolean default false,
-    wide_paths       boolean default false,
-    high_noise       boolean default false,
-    tactile_paving   boolean default false,
-    high_contrast    boolean default false,
-    text_to_speech   boolean default false,
-    crowded_areas    boolean default false,
-    created_at       timestamptz default now(),
-    updated_at       timestamptz default now()
+    id uuid primary key default uuid_generate_v4(),
+    user_id uuid references auth.users(id) on delete cascade unique,
+    lift_access boolean default false,
+    ramp_access boolean default false,
+    wide_paths boolean default false,
+    tactile_paving boolean default false,
+    automatic_doors boolean default false,
+    high_contrast boolean default false,
+    text_to_speech boolean default false,
+    crowded_areas boolean default false,
+    created_at timestamptz default now(),
+    updated_at timestamptz default now()
 
 )
 
 -- User roles
 create table public.user_roles (
-    id      uuid primary key default uuid_generate_v4(),
+    id uuid primary key default uuid_generate_v4(),
     user_id uuid references auth.users(id) on delete cascade unique,
-    role    text not null default 'user'  -- 'user' | 'moderator'
+    role text not null default 'user'  -- 'user' | 'moderator'
 )
 
 -- User reports
 create table public.reports (
-    id               uuid primary key default uuid_generate_v4(),
-    user_id          uuid references auth.users(id) on delete set null, -- Account deleted -> reports made have user ID set to null
-    feature_id       uuid references public.accessibility_features(id) on delete cascade,
-    description      text not null,
-    status           text not null default 'pending',  -- 'pending' | 'verified' | 'rejected' | 'under_repair' | 'resolved'
-    moderator_note   text,
-    moderated_by     uuid references auth.users(id),
-    date_submitted   timestamptz default now(),
-    date_moderated   timestamptz
+    id uuid primary key default uuid_generate_v4(),
+    user_id uuid references auth.users(id) on delete set null, -- Account deleted -> reports made have user ID set to null
+    feature_id uuid references public.accessibility_features(id) on delete cascade,
+    description text not null,
+    status text not null default 'pending',  -- 'pending' | 'verified' | 'rejected' | 'under_repair' | 'resolved'
+    moderator_note text,
+    moderated_by uuid references auth.users(id),
+    date_submitted timestamptz default now(),
+    date_moderated timestamptz
 )
 
 -- Notifications
 create table public.notification (
-    id         uuid primary key default uuid_generate_v4(),
-    user_id    uuid references auth.users(id) on delete cascade,
-    report_id  uuid references public.reports(id) on delete cascade,
-    message    text not null,
-    is_read    boolean default false,
+    id uuid primary key default uuid_generate_v4(),
+    user_id uuid references auth.users(id) on delete cascade,
+    report_id uuid references public.reports(id) on delete cascade,
+    message text not null,
+    is_read boolean default false,
     created_at timestamptz default now()
 )
 
 -- Study spaces
 create table public.study_spaces (
-    id           uuid primary key default uuid_generate_v4(), -- ID based on random numbers
-    location_id  uuid references public.locations(id) on delete cascade,
-    name         text not null,
-    noise_level  text default 'medium',  -- 'quiet' | 'medium' | 'loud'
+    id uuid primary key default uuid_generate_v4(), -- ID based on random numbers
+    location_id uuid references public.locations(id) on delete cascade,
+    name text not null,
+    noise_level text default 'medium',  -- 'quiet' | 'medium' | 'loud'
     is_step_free boolean default true,
-    capacity     int default 0,
-    occupancy    text default 'low',     -- 'low' | 'medium' | 'high'
-    updated_at   timestamptz default now()
+    capacity int default 0,
+    occupancy text default 'low',     -- 'low' | 'medium' | 'high'
+    updated_at timestamptz default now()
 )
 
 -- Row level security for all tables
@@ -88,35 +88,40 @@ alter table public.reports enable row level security;
 alter table public.notifications enable row level security;
 alter table public.study_spaces enable row level security;
 
+-- Enable replication on tables that need real-time
+alter publication supabase_realtime add table public.reports;
+alter publication supabase_realtime add table public.accessibility_features;
+
 -- For everyone:
 -- Read locations and features
-create policy "locations_read_all"  on public.locations               for select using (true);
-create policy "features_read_all"   on public.accessibility_features  for select using (true);
-create policy "study_read_all"      on public.study_spaces            for select using (true);
+create policy "locations_read_all" on public.locations for select using (true);
+create policy "features_read_all" on public.accessibility_features for select using (true);
+create policy "study_read_all" on public.study_spaces for select using (true);
 
 -- For authenicated users:
 -- Read all reports
-create policy "reports_read_all"     on public.reports                 for select using (auth.uid() is not null);
+create policy "reports_read_all" on public.reports for select using (auth.uid() is not null);
 
 -- Manage their own preferences
-create policy "prefs_own"            on public.accessibility_preferences for all using (auth.uid() = user_id);
+create policy "prefs_own" on public.accessibility_preferences for all using (auth.uid() = user_id);
 
 -- Manage their own notifications
-create policy "notifs_own"           on public.notifications            for all using (auth.uid() = user_id);
+create policy "notifs_own" on public.notifications for all using (auth.uid() = user_id);
 
 -- Insert reports
-create policy "reports_insert"       on public.reports                  for insert with check (auth.uid() = user_id);
+create policy "reports_insert" on public.reports for insert with check (auth.uid() = user_id);
 
 -- Read their own role
-create policy "roles_read_own"       on public.user_roles               for select using (auth.uid() = user_id);
+create policy "roles_read_own" on public.user_roles for select using (auth.uid() = user_id);
 
 -- For moderators:
 -- Update reports
-create policy "reports_update_mod"   on public.reports                  for update using (
+
+create policy "reports_update_mod"   on public.reports for update using (
   exists (select 1 from public.user_roles where user_id = auth.uid() and role  = "moderator")
 );
 
 -- Updates accessibility features
-create policy "features_update_mod"  on public.accessibility_features   for update using (
+create policy "features_update_mod"  on public.accessibility_features for update using (
   exists (select 1 from public.user_roles where user_id = auth.uid() and role = "moderator")
 );
