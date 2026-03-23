@@ -1,16 +1,38 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 
 export default function Notification() {
      const { user } = useAuth();
      const [notifications, setNotifications] = useState([]);
      const [loading, setLoading] = useState(true);
 
-     useEffect(() => {
-          if (!user) return
+    const fetchNotifications = async () => {
+        setLoading(true);
+        const { data, error } = await supabase
+            .from("notifications")
+            .select(`
+                *,
+                reports (
+                description,
+                status,
+                accessibility_features (
+                    type,
+                    locations ( name )
+                )
+                )
+            `)
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false });
 
-          fetchNotifications()
+        if (!error) setNotifications(data);
+        setLoading(false);
+    };
+
+     useEffect(() => {
+          if (!user) return;
+
+          (async () => { await fetchNotifications(); })();
 
           const channel = supabase
           .channel("notifications-page")
@@ -22,32 +44,10 @@ export default function Notification() {
           }, (payload) => {
                setNotifications((prev) => [payload.new, ...prev])
           })
-          .subscribe()
+          .subscribe();
 
      return () => channel.unsubscribe()
-}, [user])
-
-  async function fetchNotifications() {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from("notifications")
-      .select(`
-        *,
-        reports (
-          description,
-          status,
-          accessibility_features (
-            type,
-            locations ( name )
-          )
-        )
-      `)
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
-
-    if (!error) setNotifications(data);
-    setLoading(false);
-  }
+}, [user]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function markAsRead(id) {
     await supabase

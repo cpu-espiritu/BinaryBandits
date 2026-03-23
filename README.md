@@ -1,3 +1,27 @@
+## Requirements
+
+- Node.js v18+ https://nodejs.org
+
+## Setup
+
+1. Clone repo and install dependencies
+
+   git clone https://github.com/your-org/binarybandits.git
+   cd binarybandits
+   npm install
+
+2. Create .env file in the project root
+
+   VITE_SUPABASE_URL=https://your-project-id.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-public-key
+
+   Correct credentials have been added as a comment to the submission
+
+## Running
+
+    npm run dev
+    npm run build
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

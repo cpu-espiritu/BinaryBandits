@@ -1,7 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
-import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
-import {supabase} from './lib/supabase';
-import { useAuth } from './contexts/AuthContext'
+import { useEffect, useRef } from 'react'
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useAuth } from './hooks/useAuth'
 import './App.css'
 import Navbar from './components/Navbar'
 import Map from './pages/Map'
@@ -14,7 +13,6 @@ import SignUp from './pages/SignUp'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
-  const navigate = useNavigate()
   if (loading) return null          // wait for session check
   if (!user)   return <Navigate to="/logIn" replace />
   return children

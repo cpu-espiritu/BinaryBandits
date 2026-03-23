@@ -19,7 +19,7 @@ export default function Navbar() {
     try {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
-    } catch (e) {
+    } catch {
       // console.error('Supabase signOut error:', e);
     } finally {
       navigate('/', { replace: true });

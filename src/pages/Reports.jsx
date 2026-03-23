@@ -23,8 +23,6 @@ export default function Reports({ onBack }) {
 
   // Fetch features when a location is selected
   useEffect(() => {
-    setFeatureId("");
-    setFeatures([]);
     if (!locationId) return;
     supabase
       .from("accessibility_features")

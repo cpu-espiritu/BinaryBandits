@@ -4,39 +4,7 @@ import { supabase } from "../lib/supabase";
 export default function Moderation() {
   const [reports, setReports] = useState([]);
 
-    useEffect(() => {
-        fetchReports();
-
-        // Real-time subscription for new reports
-        const channel = supabase
-            .channel("moderation-reports")
-            .on("postgres_changes", {
-                event: "INSERT",        // new report submitted
-                schema: "public",
-                table: "reports",
-            },
-            (payload) => {
-                // Fetch full report with joins since payload.new won't have joined data
-                fetchSingleReport(payload.new.id)
-            })
-            .on("postgres_changes", {
-                event: "UPDATE",        // report status changed
-                schema: "public",
-                table: "reports",
-            },
-            (payload) => {
-                // Update the specific report in local state
-                setReports(prev =>
-                prev.map(r => r.id === payload.new.id ? { ...r, status: payload.new.status } : r)
-                )
-            })
-            .subscribe((status) => {
-            })
-
-        return () => channel.unsubscribe()
-    }, []);
-
-    async function fetchReports() {
+  async function fetchReports() {
         const { data, error } = await supabase
             .from("reports")
             .select(`
@@ -71,6 +39,37 @@ export default function Moderation() {
             setReports(prev => [data, ...prev])  // add to top of list
         }
     }
+
+    useEffect(() => {
+        (async () => { await fetchReports(); })();
+
+        // Real-time subscription for new reports
+        const channel = supabase
+            .channel("moderation-reports")
+            .on("postgres_changes", {
+                event: "INSERT",        // new report submitted
+                schema: "public",
+                table: "reports",
+            },
+            (payload) => {
+                // Fetch full report with joins since payload.new won't have joined data
+                fetchSingleReport(payload.new.id)
+            })
+            .on("postgres_changes", {
+                event: "UPDATE",        // report status changed
+                schema: "public",
+                table: "reports",
+            },
+            (payload) => {
+                // Update the specific report in local state
+                setReports(prev =>
+                prev.map(r => r.id === payload.new.id ? { ...r, status: payload.new.status } : r)
+                )
+            })
+            .subscribe();
+
+        return () => channel.unsubscribe()
+    }, []);
 
     async function approveReport(id) {
         const report = reports.find(r => r.id === id)

@@ -94,7 +94,7 @@ export default function LogIn() {
                     backgroundColour: 'none',
                     marginTop: '60px'
                 }}
-                onClick={(e) => {navigate('/signUp')}}
+                onClick={() => {navigate('/signUp')}}
             > Sign Up</button>
         </div>
     </div>

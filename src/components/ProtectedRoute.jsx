@@ -1,4 +1,4 @@
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from './hooks/useAuth'
 import Login from '../components/Login';
 
 export default function ProtectedRoute({ children }) {

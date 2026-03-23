@@ -151,7 +151,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
 
     return possibleNames.includes(preferenceLabel);
   }
-
+   
   const filteredLocations = useMemo(() => {
   const anyFeatureFilterOff = Object.values(featureFilters).some((value) => !value);
 
@@ -189,6 +189,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
       getLocationDescription(location).toLowerCase().includes(query)
     );
   });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locations, statusFilters, featureFilters, preferences, searchQuery, accessFeatures]);
 
   function toggleStatus(id) {
@@ -213,7 +214,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
     );
     setSearchQuery('');
   }
-
+  
   useEffect(() => {
     onLocationsLoaded?.(
       filteredLocations.map((loc) => ({
@@ -222,7 +223,6 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
       }))
     );
   }, [filteredLocations, onLocationsLoaded]);
-
   return (
     <aside style={styles.sidebar}>
       <div style={styles.searchWrap}>

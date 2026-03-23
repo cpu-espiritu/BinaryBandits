@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { supabase } from '../lib/supabase';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import './Map.css';
 
@@ -44,12 +43,9 @@ function ToggleButton({ name, userNeed, setUserNeed }) {
 }
 
 export default function UserProfile() {
-    const navigate = useNavigate()
-    const { user, signOut } = useAuth()
+    const { user } = useAuth()
 
     const [name, setName]               = useState("")
-    const [email, setEmail]             = useState("")
-    const [createdAt, setCreatedAt]     = useState(false)
     const [liftAccess, setLiftAccess]   = useState(false)
     const [rampAccess, setRampAccess]   = useState(false)
     const [widePaths, setWidePaths]     = useState(false)
@@ -59,19 +55,11 @@ export default function UserProfile() {
     const [textToSpeech, setTextToSpeech]   = useState(false)
     const [avoidCrowds, setAvoidCrowds]     = useState(false)
 
-    useEffect(() => {
-        if (user) {
-            if (user.user_metadata?.full_name) {
-                setName(user.user_metadata.full_name)
-            }
-            getUserNeeds(user.id)
-        }
-    }, [user])
-
     const getUserNeeds = async (userIdToFetch) => {
-        if (!userIdToFetch) {
-            console.error("user id error")
-            return
+        if (!userIdToFetch) return
+
+        if (user.user_metadata?.full_name) {
+            setName(user.user_metadata.full_name)
         }
 
         const { data, error } = await supabase
@@ -86,8 +74,6 @@ export default function UserProfile() {
         }
 
         if (data) {
-            setEmail(data.email)
-            setCreatedAt(data.created_at)
             setLiftAccess(data.lift_access)
             setRampAccess(data.ramp_access)
             setWidePaths(data.wide_paths)
@@ -98,6 +84,11 @@ export default function UserProfile() {
             setAvoidCrowds(data.crowded_areas)
         }
     }
+    useEffect(() => {  
+        if (user) {
+            (async () => { await getUserNeeds(user.id) })()
+        }
+    }, [user])
 
     const setUserNeeds = async () => {
         if (!user) return
@@ -122,11 +113,6 @@ export default function UserProfile() {
         } else {
             alert("User needs updated")
         }
-    }
-
-    const handleSignOut = async () => {
-        await signOut()
-        navigate('/logIn')
     }
 
     return (

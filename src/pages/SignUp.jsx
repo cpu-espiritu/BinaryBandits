@@ -11,7 +11,7 @@ export default function SignUp() {
     const navigate = useNavigate();
 
     const handleSignUp = async () => {
-        const {data, error} = await supabase.auth.signUp({
+        const {error} = await supabase.auth.signUp({
             name: name,
             email: email,
             password: password,
@@ -25,11 +25,6 @@ export default function SignUp() {
         if (error) {
             alert(error.message)
         } else {
-            // set user id with data. whatever table is called
-            // get user needs with data. whatever user id is
-            const userId = data.user.id
-
-
             navigate('/userProfile')
         }
     }
@@ -121,7 +116,7 @@ export default function SignUp() {
                     backgroundColour: 'none',
                     marginTop: '60px'
                 }}
-                onClick={(e) => {navigate('/logIn')}}
+                onClick={() => {navigate('/logIn')}}
             > Log In</button>
         </div>
     </div>
