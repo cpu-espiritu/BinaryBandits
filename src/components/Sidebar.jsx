@@ -188,7 +188,9 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
       getLocationName(location).toLowerCase().includes(query) ||
       getLocationDescription(location).toLowerCase().includes(query)
     );
-  });
+  }).sort((a, b) =>
+    getLocationName(a).localeCompare(getLocationName(b))
+  );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locations, statusFilters, featureFilters, preferences, searchQuery, accessFeatures]);
 
