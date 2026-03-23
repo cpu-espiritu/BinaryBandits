@@ -2,6 +2,17 @@
 
 - Node.js v18+ https://nodejs.org
 
+## Dependencies
+
+    react                   ^19.2.0
+    react-dom               ^19.2.0
+    react-router-dom        ^7.13.1
+    @supabase/supabase-js   ^2.99.1
+    leaflet                 ^1.9.4
+    react-leaflet           ^5.0.0
+    styled-components       ^6.3.11
+    vite                    ^8.0.0-beta.13
+
 ## Setup
 
 1. Clone repo and install dependencies
@@ -12,8 +23,8 @@
 
 2. Create .env file in the project root
 
-   VITE_SUPABASE_URL=https://your-project-id.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-public-key
+   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-key
 
    Correct credentials have been added as a comment to the submission
 
@@ -21,6 +32,8 @@
 
     npm run dev
     npm run build
+    npm run preview
+    npm run lint
 
 # React + Vite
 
