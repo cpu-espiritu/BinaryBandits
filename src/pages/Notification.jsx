@@ -29,25 +29,27 @@ export default function Notification() {
         setLoading(false);
     };
 
-     useEffect(() => {
-          if (!user) return;
+    useEffect(() => {
+      if (!user) return;
 
-          (async () => { await fetchNotifications(); })();
+      (async () => { await fetchNotifications(); })();
 
-          const channel = supabase
-          .channel("notifications-page")
-          .on("postgres_changes", {
-               event: "INSERT",
-               schema: "public",
-               table: "notifications",
-               filter: `user_id=eq.${user.id}`,
-          }, (payload) => {
-               setNotifications((prev) => [payload.new, ...prev])
-          })
-          .subscribe();
+      const channel = supabase
+        .channel("notifications-page")
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${user.id}`,
+        }, (payload) => {
+          setNotifications((prev) => [payload.new, ...prev]);
+        })
+        .subscribe();
 
-     return () => channel.unsubscribe()
-}, [user]) // eslint-disable-line react-hooks/exhaustive-deps
+      return () => {
+        channel.unsubscribe();
+      };
+    }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function markAsRead(id) {
     await supabase

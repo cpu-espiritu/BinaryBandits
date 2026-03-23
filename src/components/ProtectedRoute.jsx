@@ -1,5 +1,5 @@
 import { useAuth } from './hooks/useAuth'
-import Login from '../components/Login';
+import LogIn from '../pages/LogIn';
 
 export default function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -8,5 +8,5 @@ export default function ProtectedRoute({ children }) {
     return <div>Loading...</div>;
   }
 
-  return user ? children : <Login />;
+  return user ? children : <LogIn />;
 }

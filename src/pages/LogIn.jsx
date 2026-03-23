@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import {useNavigate} from 'react-router-dom'
-import {supabase} from '../lib/supabase';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
 
 export default function LogIn() {
-    
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
@@ -16,87 +15,102 @@ export default function LogIn() {
          if (error) {
             alert(error.message)
         } else {
-            navigate('/userProfile')  // Context updates automatically
+            navigate('/map')  // Context updates automatically
         }
     }
 
     return (
-        <div>
-            <div style={{
-                padding: '50px',
-                paddingTop: '5px',
-                marginTop: '60px',
-                border: '1px solid #CCC',
-                borderRadius: '20px',
+        <div
+            style={{
+                height: '100vh',
+                width: '100vw',
                 display: 'flex',
-                position: 'relative',
-                alignContent: 'center',
                 flexDirection: 'column',
-                gap: '15px',
-                minWidth: '20vw',
-                maxWidth: '20vw'
-                
-            }}>
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--bg)',
+                color: 'var(--text)',
+                padding: '24px',
+            }}
+        >
+            <div
+                style={{
+                    padding: '40px',
+                    border: '1px solid var(--border)',
+                    borderRadius: 'var(--radius)',
+                    display: 'flex',
+                    position: 'relative',
+                    alignContent: 'center',
+                    flexDirection: 'column',
+                    gap: '15px',
+                    minWidth: '320px',
+                    maxWidth: '460px',
+                    width: '100%',
+                    background: 'var(--surface)',
+                    boxShadow: '0 4px 6px rgba(0,0,0,0.3)',
+                    color: 'var(--text)'
+                }}
+            >
+                <h2 style={{ textAlign: 'center', margin: 0 }}>Log In</h2>
+                <input 
+                        type='email'
+                        placeholder='Email'
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        style={{
+                            padding: '12px',
+                            borderRadius: 'var(--radius)',
+                            border: '1px solid var(--border)',
+                            background: 'var(--bg)',
+                            color: 'var(--text)'
+                        }}
+                />
 
-            <h2>Log In</h2>
-            <input 
-                    type='email'
-                    placeholder='Email'
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={{
-                        padding: '12px',
-                        borderRadius: '8px',
-                        border: '2px solid #ccc'
-                    }}
-            />
+                <input 
+                        type='password'
+                        placeholder='Password'
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        style={{
+                            padding: '12px',
+                            borderRadius: 'var(--radius)',
+                            border: '1px solid var(--border)',
+                            background: 'var(--bg)',
+                            color: 'var(--text)'
+                        }}
+                />
 
-            <input 
-                    type='password'
-                    placeholder='Password'
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    style={{
-                        padding: '12px',
-                        borderRadius: '8px',
-                        border: '2px solid #ccc'
-                    }}
-            />
-
-            {
                 <button
                     onClick={handleLogIn}
                     style={{
                         padding: '12px',
-                        borderRadius: '8px',
-                        background: '#0088ff',
+                        borderRadius: 'var(--radius)',
+                        background: 'var(--accent)',
                         color: 'white',
                         border: 'none',
                         cursor: 'pointer',
+                        fontWeight: 600,
                     }}
-
-                    
-                > {'Log In'} </button>
-            }
+                >Log In</button>
+            </div>
+            <div style={{
+                color: 'var(--muted)',
+                marginTop: '14px'
+            }}>
+                Don't have an account
+                <button
+                    style={{
+                        background: 'none',
+                        marginLeft: '5px',
+                        padding: '0',
+                        color: 'var(--accent)',
+                        textDecoration: 'underline',
+                        border: '0',
+                        marginTop: '0'
+                    }}
+                    onClick={() => {navigate('/signUp')}}
+                > Sign Up</button>
+            </div>
         </div>
-        <div style={{
-            color: '#ccc'
-        }}>
-            Don't have an account 
-            <button
-                style={{
-                    background: 'none',
-                    marginLeft: '5px',
-                    padding: '0',
-                    colour: '#fff',
-                    textDecoration: 'underline',
-                    border: '0px',
-                    backgroundColour: 'none',
-                    marginTop: '60px'
-                }}
-                onClick={() => {navigate('/signUp')}}
-            > Sign Up</button>
-        </div>
-    </div>
     )
 }

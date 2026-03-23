@@ -1,110 +1,137 @@
-import { useState, useEffect } from "react";
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../hooks/useAuth';
+import React, {useState, useEffect} from "react";
+import {supabase} from '../lib/supabase';
+import {useNavigate} from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext';
 import './Map.css';
 
-function ToggleButton({ name, userNeed, setUserNeed }) {
+// toggle button for user needs
+function ToggleButton({name, userNeed, setUserNeed}) {
+
+    const handleClick = () => {
+        setUserNeed(!userNeed);
+    }
+    
     return (
-        <div style={{
-            borderTop: '1px solid var(--border)',
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingTop: '12px',
-            paddingBottom: '12px',
-            color: 'var(--text)'
-        }}>
-            <div style={{ fontWeight: '500' }}>{name}</div>
+    <div style={{
+        borderTop: '1px solid var(--border)',
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingTop: '12px',
+        paddingBottom: '12px',
+        color: 'var(--text)'
+    }}>
+        <div style={{fontWeight: '500'}}>{name}</div>
+        <div 
+            onClick={handleClick}
+            style={{
+                width: '44px',
+                height: '24px',
+                background: userNeed ? 'var(--accent)' : 'var(--border)',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                transition: 'background 0.3s ease',
+                padding: '2px',
+                boxSizing: 'border-box'
+            }}>
+            
             <div
-                onClick={() => setUserNeed(!userNeed)}
-                style={{
-                    width: '44px',
-                    height: '24px',
-                    background: userNeed ? 'var(--accent)' : 'var(--border)',
-                    borderRadius: '12px',
-                    cursor: 'pointer',
-                    transition: 'background 0.3s ease',
-                    padding: '2px',
-                    boxSizing: 'border-box'
-                }}>
-                <div style={{
-                    width: '20px',
-                    height: '20px',
-                    background: '#fff',
-                    borderRadius: '50%',
-                    transform: `translateX(${userNeed ? 20 : 0}px)`,
-                    transition: 'transform 0.3s ease',
-                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-                }} />
-            </div>
+            style={{
+                width: '20px',
+                height: '20px',
+                background: '#fff',
+                borderRadius: '50%',
+                transform: `translateX(${userNeed ? 20 : 0}px)`,
+                transition: 'transform 0.3s ease',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+            }} />
         </div>
+    </div>
     )
 }
 
 export default function UserProfile() {
-    const { user } = useAuth()
+    // for navigating to other pages
+    const navigate = useNavigate()
+    // authorisation 
+    const {user, signOut} = useAuth()
+    // user profile states
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [createdAt, setCreatedAt] = useState(false);
+    const [liftAccess, setLiftAccess] = useState(false);
+    const [rampAccess, setRampAccess] = useState(false);
+    const [widePaths, setWidePaths] = useState(false);
+    const [automaticDoors, setAutomaticDoors] = useState(false);
+    const [tactilePaving, setTactilePaving] = useState(false);
+    const [highContrast, setHighContrast] = useState(false);
+    const [textToSpeech, setTextToSpeech] = useState(false);
+    const [avoidCrowds, setAvoidCrowds] = useState(false);
 
-    const [name, setName]               = useState("")
-    const [liftAccess, setLiftAccess]   = useState(false)
-    const [rampAccess, setRampAccess]   = useState(false)
-    const [widePaths, setWidePaths]     = useState(false)
-    const [automaticDoors, setAutomaticDoors]     = useState(false)
-    const [tactilePaving, setTactilePaving] = useState(false)
-    const [highContrast, setHighContrast]   = useState(false)
-    const [textToSpeech, setTextToSpeech]   = useState(false)
-    const [avoidCrowds, setAvoidCrowds]     = useState(false)
+    // 
+    useEffect(() => {
+        // check if there is an active session
+        if (user) {
+            if (user.user_metadata?.full_name) {
+                setName(user.user_metadata.full_name)
+            }
 
-    const getUserNeeds = async (userIdToFetch) => {
-        if (!userIdToFetch) return
-
-        if (user.user_metadata?.full_name) {
-            setName(user.user_metadata.full_name)
+            getUserNeeds(user.id)
+        } else {
+            // shouldn't need to do anything here because of protected route
         }
+        
+    }, [user]) // [] means runs once when component loads
 
-        const { data, error } = await supabase
-            .from('accessibility_preferences')
-            .select('*')
-            .eq('user_id', userIdToFetch)
-            .maybeSingle()
+    // fetch from supabase
+    const getUserNeeds = async (userIdToFetch) => {
 
+         if (!userIdToFetch) {
+             console.error("user id error")
+             return
+         }
+
+         const {data, error} = await supabase
+             .from('accessibility_preferences') 
+             .select('*')
+             .eq('user_id', userIdToFetch)
+             .maybeSingle()
+             
         if (error) {
             console.error("error!", error)
             return
         }
 
         if (data) {
-            setLiftAccess(data.lift_access)
-            setRampAccess(data.ramp_access)
-            setWidePaths(data.wide_paths)
-            setAutomaticDoors(data.automatic_doors)
-            setTactilePaving(data.tactile_paving)
-            setHighContrast(data.high_contrast)
-            setTextToSpeech(data.text_to_speech)
-            setAvoidCrowds(data.crowded_areas)
+             setEmail(data.email)
+             setCreatedAt(data.created_at)  
+             setLiftAccess(data.lift_access)
+             setRampAccess(data.ramp_access)
+             setWidePaths(data.wide_paths)
+             setAutomaticDoors(data.automatic_door)
+             setTactilePaving(data.tactile_paving)
+             setHighContrast(data.high_contrast)
+             setTextToSpeech(data.text_to_speech)
+             setAvoidCrowds(data.crowded_areas)
         }
     }
-    useEffect(() => {  
-        if (user) {
-            (async () => { await getUserNeeds(user.id) })()
-        }
-    }, [user])
 
     const setUserNeeds = async () => {
-        if (!user) return
+        if (!user) return;
 
-        const { error } = await supabase
+        const {data, error} = await supabase
             .from('accessibility_preferences')
             .upsert({
-                user_id:        user.id,
-                lift_access:    liftAccess,
-                ramp_access:    rampAccess,
-                wide_paths:     widePaths,
-                automatic_doors:     automaticDoors,
+                user_id: user.id,
+                lift_access: liftAccess,
+                ramp_access: rampAccess,
+                wide_paths: widePaths,
+                automatic_door: automaticDoors,
                 tactile_paving: tactilePaving,
-                high_contrast:  highContrast,
+                high_contrast: highContrast,
                 text_to_speech: textToSpeech,
-                crowded_areas:  avoidCrowds
+                crowded_areas: avoidCrowds
             }, { onConflict: 'user_id' })
             .select()
 
@@ -115,79 +142,70 @@ export default function UserProfile() {
         }
     }
 
-    return (
-        <div style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            width: '100%',
-            height: '100%',
-            padding: '20px',
-            backgroundColor: 'var(--bg)',
-            color: 'var(--text)'
-        }}>
-            <div style={{
-                padding: '40px',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '15px',
-                width: '100%',
-                maxWidth: '400px',
-                backgroundColor: 'var(--surface)',
-                boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
-            }}>
-                <h2 style={{ textAlign: 'center', margin: 0, color: 'var(--text)' }}>
-                    User Profile
-                </h2>
 
-                <h4 style={{ textAlign: 'center', margin: 0, fontWeight: 'normal', color: 'var(--muted)' }}>
-                    Welcome {name}!
-                </h4>
 
-                <p style={{ textAlign: 'center', margin: 0, color: 'var(--muted)', fontSize: '0.85em' }}>
-                    {user?.email}
-                </p>
 
-                <h5 style={{
-                    margin: 0,
-                    marginTop: '10px',
-                    textAlign: 'center',
-                    color: 'var(--accent)',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em'
-                }}>
-                    Accessibility Preferences
-                </h5>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-                    <ToggleButton name="Lift access"     userNeed={liftAccess}    setUserNeed={setLiftAccess}    />
-                    <ToggleButton name="Ramp access"     userNeed={rampAccess}    setUserNeed={setRampAccess}    />
-                    <ToggleButton name="Wide path"       userNeed={widePaths}     setUserNeed={setWidePaths}     />
-                    <ToggleButton name="Tactile paving"  userNeed={tactilePaving} setUserNeed={setTactilePaving} />
-                    <ToggleButton name="Automatic doors" userNeed={automaticDoors}     setUserNeed={setAutomaticDoors}     />
-                    <ToggleButton name="High contrast"   userNeed={highContrast}  setUserNeed={setHighContrast}  />
-                    <ToggleButton name="Text to speech"  userNeed={textToSpeech}  setUserNeed={setTextToSpeech}  />
-                    <ToggleButton name="Avoid crowds"    userNeed={avoidCrowds}   setUserNeed={setAvoidCrowds}   />
-                </div>
-
-                <button
-                    onClick={setUserNeeds}
+        return (
+            <div
+                style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    width: '100%',
+                    height: '100%',
+                    padding: '20px',
+                    background: 'var(--bg)',
+                    color: 'var(--text)'
+                }}
+            >
+                <div
                     style={{
-                        padding: '12px',
+                        padding: '40px',
+                        border: '1px solid var(--border)',
                         borderRadius: 'var(--radius)',
-                        background: 'var(--green)',
-                        color: 'white',
-                        border: '1px solid rgba(255,255,255,0.1)',
-                        cursor: 'pointer',
-                        marginTop: '10px',
-                        fontWeight: 'bold',
-                        fontSize: '1em'
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '15px',
+                        width: '100%',
+                        maxWidth: '400px',
+                        background: 'var(--surface)',
+                        boxShadow: '0 4px 6px rgba(0,0,0,0.3)',
+                        color: 'var(--text)'
                     }}
                 >
-                    Save preferences
-                </button>
+                    <h2 style={{ textAlign: 'center', margin: 0, color: 'var(--text)' }}>User Profile</h2>
+                <h4 style={{textAlign: 'center', margin: 0, fontWeight: 'normal', color: 'var(--muted)'}}>Welcome {name}!</h4>
+                
+                <h5 style={{margin: 0, marginTop: '10px', textAlign: 'center', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>Accessibility Preferences</h5> 
+            
+            <div style={{display: 'flex', flexDirection: 'column', gap: '0'}}>
+                <ToggleButton name={"Lift access"} userNeed={liftAccess} setUserNeed={setLiftAccess}/>
+                <ToggleButton name={"Ramp access"}userNeed={rampAccess} setUserNeed={setRampAccess}/>
+                <ToggleButton name={"Wide path"} userNeed={widePaths} setUserNeed={setWidePaths}/>
+                <ToggleButton name={"Tactile paving"} userNeed={tactilePaving} setUserNeed={setTactilePaving}/>
+                <ToggleButton name={"Automatic doors"} userNeed={automaticDoors} setUserNeed={setAutomaticDoors}/>
+                <ToggleButton name={"High contrast"} userNeed={highContrast} setUserNeed={setHighContrast}/>
+                <ToggleButton name={"Text to speech"} userNeed={textToSpeech} setUserNeed={setTextToSpeech}/>
+                <ToggleButton name={"Avoid crowds"} userNeed={avoidCrowds} setUserNeed={setAvoidCrowds}/>
+            </div>
+
+
+            <button 
+                onClick={setUserNeeds}
+                style={{
+                    padding: '12px',
+                    borderRadius: 'var(--radius)',
+                    background: 'var(--green)',
+                    color: 'white',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    cursor: 'pointer',
+                    marginTop: '10px',
+                    fontWeight: 'bold',
+                    fontSize: '1em'
+                }}
+            >Save preferences</button>
+
+
             </div>
         </div>
     )

@@ -5,217 +5,390 @@ export default function Moderation() {
   const [reports, setReports] = useState([]);
 
   async function fetchReports() {
-        const { data, error } = await supabase
-            .from("reports")
-            .select(`
-            *,
-            accessibility_features (
-                type,
-                description,
-                locations ( name )
-            )
-            `)
-            .order("date_submitted", { ascending: false });
-
-        if (!error) setReports(data);
-    }
-
-    // Fetch a single report with joins and prepend to list
-    async function fetchSingleReport(reportId) {
-        const { data, error } = await supabase
-            .from("reports")
-            .select(`
-            *,
-            accessibility_features (
-                type,
-                description,
-                locations ( name )
-            )
-            `)
-            .eq("id", reportId)
-            .single()
-
-        if (!error && data) {
-            setReports(prev => [data, ...prev])  // add to top of list
-        }
-    }
-
-    useEffect(() => {
-        (async () => { await fetchReports(); })();
-
-        // Real-time subscription for new reports
-        const channel = supabase
-            .channel("moderation-reports")
-            .on("postgres_changes", {
-                event: "INSERT",        // new report submitted
-                schema: "public",
-                table: "reports",
-            },
-            (payload) => {
-                // Fetch full report with joins since payload.new won't have joined data
-                fetchSingleReport(payload.new.id)
-            })
-            .on("postgres_changes", {
-                event: "UPDATE",        // report status changed
-                schema: "public",
-                table: "reports",
-            },
-            (payload) => {
-                // Update the specific report in local state
-                setReports(prev =>
-                prev.map(r => r.id === payload.new.id ? { ...r, status: payload.new.status } : r)
-                )
-            })
-            .subscribe();
-
-        return () => channel.unsubscribe()
-    }, []);
-
-    async function approveReport(id) {
-        const report = reports.find(r => r.id === id)
-
-        await supabase
-            .from("reports")
-            .update({ status: "approved" })
-            .eq("id", id)
-
-        await supabase
-            .from("accessibility_features")
-            .update({ status: "inaccessible" })
-            .eq("id", report.feature_id)
-
-        if (report?.user_id) {
-            await supabase.from("notifications").insert({
-                user_id:   report.user_id,
-                report_id: id,
-                message:   "Your report has been approved and the feature status has been updated."
-            })
-        }
-
-        await notifyAffectedUsers(
-            report.feature_id,
-            report.accessibility_features?.type,
-            "inaccessible",
-            report.user_id
+    const { data, error } = await supabase
+      .from("reports")
+      .select(`
+        *,
+        accessibility_features (
+          id,
+          type,
+          description,
+          location_id,
+          status,
+          locations ( name )
         )
-        // No need to call fetchReports() — the UPDATE subscription handles it
-    }
+      `)
+      .order("date_submitted", { ascending: false });
 
-    async function rejectReport(id) {
-        const report = reports.find(r => r.id === id)
+    if (!error) setReports(data);
+  }
+
+  async function fetchSingleReport(reportId) {
+    const { data, error } = await supabase
+      .from("reports")
+      .select(`
+        *,
+        accessibility_features (
+          id,
+          type,
+          description,
+          location_id,
+          status,
+          locations ( name )
+        )
+      `)
+      .eq("id", reportId)
+      .single();
+
+    if (!error && data) {
+      setReports(prev => [data, ...prev]);
+    }
+  }
+
+  useEffect(() => {
+    (async () => { await fetchReports(); })();
+
+    // Real-time subscription for new and updated reports
+    const channel = supabase
+      .channel("moderation-reports")
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "reports",
+      }, (payload) => {
+        fetchSingleReport(payload.new.id);
+      })
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "reports",
+      }, (payload) => {
+        setReports(prev =>
+          prev.map(r => r.id === payload.new.id ? { ...r, status: payload.new.status } : r)
+        );
+      })
+      .subscribe();
+
+    return () => channel.unsubscribe();
+  }, []);
+
+  // --- Moderator note handlers ---
+  function handleNoteChange(id, value) {
+    setReports(prev =>
+      prev.map(r => r.id === id ? { ...r, moderator_note: value } : r)
+    );
+  }
+
+  async function saveNote(id, note) {
+    const { error } = await supabase
+      .from("reports")
+      .update({ moderator_note: note })
+      .eq("id", id);
+
+    if (error) {
+      console.error("Error saving note:", error);
+    } else {
+      alert("Note saved");
+    }
+  }
+
+  // --- Feature status dropdown handlers ---
+  function handleFeatureStatusChange(reportId, newStatus) {
+    setReports(prev =>
+      prev.map(r =>
+        r.id === reportId
+          ? { ...r, accessibility_features: { ...r.accessibility_features, status: newStatus } }
+          : r
+      )
+    );
+  }
+
+  async function saveFeatureStatus(report) {
+    const { error } = await supabase
+      .from("accessibility_features")
+      .update({ status: report.accessibility_features?.status })
+      .eq("id", report.accessibility_features.id);
+
+    if (error) {
+      console.error("Error updating feature status:", error);
+    } else {
+      alert("Feature status saved");
+    }
+  }
+
+  // --- Approve / Reject ---
+  async function approveReport(id) {
+    const report = reports.find(r => r.id === id);
+    const featureStatus = report.accessibility_features?.status || "inaccessible";
 
     await supabase
-        .from("reports")
-        .update({ status: "rejected" })
-        .eq("id", id)
+      .from("reports")
+      .update({ status: "approved" })
+      .eq("id", id);
+
+    await supabase
+      .from("accessibility_features")
+      .update({ status: featureStatus })
+      .eq("id", report.feature_id);
 
     if (report?.user_id) {
-        await supabase.from("notifications").insert({
-            user_id:   report.user_id,
-            report_id: id,
-            message:   "Your report was reviewed but could not be verified."
-        })
+      await supabase.from("notifications").insert({
+        user_id: report.user_id,
+        report_id: id,
+        message: "Your report has been approved and the feature status has been updated."
+      });
     }
-    // No need to call fetchReports() — the UPDATE subscription handles it
+
+    await notifyAffectedUsers(
+      report.feature_id,
+      report.accessibility_features?.type,
+      featureStatus,
+      report.user_id
+    );
+    // Real-time UPDATE subscription handles the UI update
+  }
+
+  async function rejectReport(id) {
+    const report = reports.find(r => r.id === id);
+
+    await supabase
+      .from("reports")
+      .update({ status: "rejected" })
+      .eq("id", id);
+
+    if (report?.user_id) {
+      await supabase.from("notifications").insert({
+        user_id: report.user_id,
+        report_id: id,
+        message: "Your report was reviewed but could not be verified."
+      });
+    }
+    // Real-time UPDATE subscription handles the UI update
   }
 
   async function notifyAffectedUsers(featureId, featureType, newStatus, excludeUserId) {
     const typeToPreference = {
-        lift:           "lift_access",
-        ramp:           "ramp_access",
-        wide_path:      "wide_paths",
-        tactile_paving: "tactile_paving",
-    }
+      lift:           "lift_access",
+      ramp:           "ramp_access",
+      wide_path:      "wide_paths",
+      tactile_paving: "tactile_paving",
+    };
 
-    const preferenceColumn = typeToPreference[featureType]
-    if (!preferenceColumn) return
+    const preferenceColumn = typeToPreference[featureType];
+    if (!preferenceColumn) return;
 
     const { data: featureData } = await supabase
-        .from("accessibility_features")
-        .select(`type, description, locations ( name )`)
-        .eq("id", featureId)
-        .single()
+      .from("accessibility_features")
+      .select(`type, description, locations ( name )`)
+      .eq("id", featureId)
+      .single();
 
-    if (!featureData) return
+    if (!featureData) return;
 
-    const locationName = featureData.locations?.name || "Unknown location"
-    const featureDescription = featureData.description || featureType
+    const locationName = featureData.locations?.name || "Unknown location";
+    const featureDescription = featureData.description || featureType;
 
     const statusMessages = {
-        inaccessible: `The ${featureType} at ${locationName} is now inaccessible. (${featureDescription})`,
-        under_repair: `The ${featureType} at ${locationName} is under repair. (${featureDescription})`,
-        operational:  `The ${featureType} at ${locationName} has been restored. (${featureDescription})`,
-    }
+      inaccessible: `The ${featureType} at ${locationName} is now inaccessible. (${featureDescription})`,
+      under_repair:  `The ${featureType} at ${locationName} is under repair. (${featureDescription})`,
+      operational:   `The ${featureType} at ${locationName} has been restored. (${featureDescription})`,
+    };
 
-    const message = statusMessages[newStatus]
-    if (!message) return
+    const message = statusMessages[newStatus];
+    if (!message) return;
 
     const { data: affectedUsers } = await supabase
-        .from("accessibility_preferences")
-        .select("user_id")
-        .eq(preferenceColumn, true)
+      .from("accessibility_preferences")
+      .select("user_id")
+      .eq(preferenceColumn, true);
 
-    if (!affectedUsers?.length) return
+    if (!affectedUsers?.length) return;
 
     const notifications = affectedUsers
-        .filter(u => u.user_id !== excludeUserId)
-        .map(u => ({ user_id: u.user_id, report_id: null, message }))
+      .filter(u => u.user_id !== excludeUserId)
+      .map(u => ({ user_id: u.user_id, report_id: null, message }));
 
     if (notifications.length > 0) {
-      await supabase.from("notifications").insert(notifications)
+      await supabase.from("notifications").insert(notifications);
     }
   }
 
-  const pendingReports  = reports.filter(r => r.status === "pending")
-  const actionedReports = reports.filter(r => r.status !== "pending")
+  const pendingReports  = reports.filter(r => r.status === "pending");
+  const actionedReports = reports.filter(r => r.status !== "pending");
 
   return (
-    <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px" }}>
-      <h1>Moderation Platform</h1>
+    <div style={{
+      maxWidth: "600px",
+      margin: "0 auto",
+      padding: "20px",
+      background: "var(--bg)",
+      color: "var(--text)",
+      minHeight: "100vh"
+    }}>
+      <h1 style={{ color: "var(--text)", marginBottom: 24 }}>Moderation Platform</h1>
 
-      <h2>Pending ({pendingReports.length})</h2>
+      <h2 style={{ color: "var(--text)" }}>Pending ({pendingReports.length})</h2>
       {pendingReports.length === 0 ? (
-        <p style={{ color: "#999" }}>No pending reports.</p>
+        <p style={{ color: "var(--muted)" }}>No pending reports.</p>
       ) : (
-        pendingReports.map((r) => (
-          <div key={r.id} style={{
-            border: "1px solid #ccc",
-            borderLeft: "4px solid orange",
-            padding: "10px",
-            marginBottom: "10px",
-            borderRadius: "8px"
-          }}>
-            <p><strong>Status:</strong> {r.status}</p>
-            <p><strong>Location:</strong> {r.accessibility_features?.locations?.name ?? "Unknown"}</p>
-            <p><strong>Feature:</strong> {r.accessibility_features?.type ?? "Unknown"}</p>
-            <p><strong>Description:</strong> {r.description}</p>
-            <p><strong>Submitted:</strong> {new Date(r.date_submitted).toLocaleString()}</p>
-            <button onClick={() => approveReport(r.id)}>Approve</button>
-            <button
-              onClick={() => rejectReport(r.id)}
-              style={{ marginLeft: "10px", backgroundColor: "red", color: "white" }}
-            >
-              Reject
-            </button>
-          </div>
+        pendingReports.map(r => (
+          <ReportCard
+            key={r.id}
+            r={r}
+            isPending={true}
+            onApprove={approveReport}
+            onReject={rejectReport}
+            onNoteChange={handleNoteChange}
+            onSaveNote={saveNote}
+            onFeatureStatusChange={handleFeatureStatusChange}
+            onSaveFeatureStatus={saveFeatureStatus}
+          />
         ))
       )}
 
-      <h2>Actioned ({actionedReports.length})</h2>
-      {actionedReports.map((r) => (
-        <div key={r.id} style={{
-          border: "1px solid #eee",
-          padding: "10px",
-          marginBottom: "10px",
-          borderRadius: "8px",
-          opacity: 0.7
-        }}>
-          <p><strong>Status:</strong> {r.status}</p>
-          <p><strong>Location:</strong> {r.accessibility_features?.locations?.name ?? "Unknown"}</p>
-          <p><strong>Feature:</strong> {r.accessibility_features?.type ?? "Unknown"}</p>
-          <p><strong>Description:</strong> {r.description}</p>
-        </div>
+      <h2 style={{ color: "var(--text)", marginTop: 32 }}>
+        Actioned ({actionedReports.length})
+      </h2>
+      {actionedReports.map(r => (
+        <ReportCard
+          key={r.id}
+          r={r}
+          isPending={false}
+          onApprove={approveReport}
+          onReject={rejectReport}
+          onNoteChange={handleNoteChange}
+          onSaveNote={saveNote}
+          onFeatureStatusChange={handleFeatureStatusChange}
+          onSaveFeatureStatus={saveFeatureStatus}
+        />
       ))}
+    </div>
+  );
+}
+
+function ReportCard({
+  r, isPending,
+  onApprove, onReject,
+  onNoteChange, onSaveNote,
+  onFeatureStatusChange, onSaveFeatureStatus
+}) {
+  return (
+    <div style={{
+      border: `1px solid var(--border)`,
+      borderLeft: isPending ? "4px solid orange" : "1px solid var(--border)",
+      background: "var(--surface)",
+      color: "var(--text)",
+      padding: "18px",
+      marginBottom: "18px",
+      borderRadius: "var(--radius)",
+      boxShadow: "0 2px 8px rgba(0,0,0,0.10)",
+      display: "flex",
+      flexDirection: "column",
+      gap: 8,
+      opacity: isPending ? 1 : 0.7
+    }}>
+      <p style={{ margin: 0 }}><strong>User:</strong> {r.user_id}</p>
+      <p style={{ margin: 0 }}><strong>Location:</strong> {r.accessibility_features?.locations?.name ?? "Unknown"}</p>
+      <p style={{ margin: 0 }}><strong>Feature:</strong> {r.accessibility_features?.type ?? "Unknown"}</p>
+      <p style={{ margin: 0 }}><strong>Description:</strong> {r.description}</p>
+      <p style={{ margin: 0 }}><strong>Report status:</strong> {r.status}</p>
+      {r.date_submitted && (
+        <p style={{ margin: 0 }}><strong>Submitted:</strong> {new Date(r.date_submitted).toLocaleString()}</p>
+      )}
+
+      <p style={{ margin: 0 }}><strong>Feature status:</strong></p>
+      <select
+        value={r.accessibility_features?.status || ""}
+        onChange={e => onFeatureStatusChange(r.id, e.target.value)}
+        style={{
+          width: "100%",
+          padding: "10px",
+          borderRadius: "var(--radius)",
+          border: "1px solid var(--border)",
+          background: "var(--surface2)",
+          color: "var(--text)",
+        }}
+      >
+        <option value="">Select Status</option>
+        <option value="operational">Operational</option>
+        <option value="under_repair">Under Repair</option>
+        <option value="inaccessible">Inaccessible</option>
+      </select>
+      <button
+        onClick={() => onSaveFeatureStatus(r)}
+        style={{
+          background: "var(--accent)",
+          color: "white",
+          border: "none",
+          borderRadius: "var(--radius)",
+          padding: "8px 16px",
+          cursor: "pointer",
+          fontWeight: 600
+        }}
+      >
+        Save Feature Status
+      </button>
+
+      <textarea
+        placeholder="Moderator note (optional)"
+        value={r.moderator_note || ""}
+        onChange={e => onNoteChange(r.id, e.target.value)}
+        style={{
+          width: "100%",
+          padding: "10px",
+          borderRadius: "var(--radius)",
+          border: "1px solid var(--border)",
+          background: "var(--surface2)",
+          color: "var(--text)"
+        }}
+      />
+      <button
+        onClick={() => onSaveNote(r.id, r.moderator_note || "")}
+        style={{
+          background: "var(--green)",
+          color: "white",
+          padding: "8px 16px",
+          border: "none",
+          borderRadius: "var(--radius)",
+          cursor: "pointer",
+          fontWeight: 600
+        }}
+      >
+        Save Note
+      </button>
+
+      {isPending && (
+        <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+          <button
+            onClick={() => onApprove(r.id)}
+            style={{
+              background: "var(--accent)",
+              color: "white",
+              border: "none",
+              borderRadius: "var(--radius)",
+              padding: "8px 16px",
+              cursor: "pointer",
+              fontWeight: 600
+            }}
+          >
+            Approve
+          </button>
+          <button
+            onClick={() => onReject(r.id)}
+            style={{
+              background: "var(--red)",
+              color: "white",
+              border: "none",
+              borderRadius: "var(--radius)",
+              padding: "8px 16px",
+              cursor: "pointer",
+              fontWeight: 600
+            }}
+          >
+            Reject
+          </button>
+        </div>
+      )}
     </div>
   );
 }

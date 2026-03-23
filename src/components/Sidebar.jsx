@@ -276,34 +276,8 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
               ))}
             </Section>
 
-            <Section title="FEATURE TYPES">
-              {preferences.length === 0 && (
-                <p style={styles.message}>No accessibility preferences found.</p>
-              )}
 
-              {preferences.map((preference) => {
-                const label = getPreferenceLabel(preference);
-                const key = String(preference.id);
-                return (
-                  <FilterRow key={key}>
-                    <input
-                      type="checkbox"
-                      checked={Boolean(featureFilters[key])}
-                      onChange={() => toggleFeature(preference.id)}
-                      style={styles.checkbox}
-                    />
-                    <span style={styles.featureBadge}>
-                      {getFeatureGlyph(label)}
-                    </span>
-                    <span style={styles.filterLabel}>{label}</span>
-                  </FilterRow>
-                );
-              })}
-
-              <button onClick={clearAllFilters} style={styles.clearButton}>
-                Clear all filters
-              </button>
-            </Section>
+            {/* FEATURE TYPES section removed as requested */}
 
             <Section title={`LOCATIONS (${filteredLocations.length})`}>
               {filteredLocations.length === 0 && (
