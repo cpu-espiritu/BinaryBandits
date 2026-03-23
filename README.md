@@ -26,14 +26,22 @@
    VITE_SUPABASE_URL=https://your-project-ref.supabase.co
    VITE_SUPABASE_ANON_KEY=your-anon-key
 
-   Correct credentials have been added as a comment to the submission
+   A .env file is already included in the repository with the Supabase credentials.
+   Should work after npm install.
 
 ## Running
 
     npm run dev
     npm run build
     npm run preview
-    npm run lint
+
+Moderator test account
+Email: moderator@bham.ac.uk
+Password: REMOVED
+
+User test account
+Email: user@bham.ac.uk
+Password: REMOVED
 
 # React + Vite
 
