@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import Sidebar from "../components/Sidebar";
 import "./Map.css";
@@ -39,6 +39,16 @@ const PREF_MAP = {
   crowded_areas:  "crowded_areas",
 };
 
+// flyToHelper
+function FlyTo({ target, onDone }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!target) return;
+    map.flyTo(target, 18, { duration: 0.8 });
+    onDone?.();
+  }, [target]);
+  return null;
+}
 
 
 // markerComponent with label toggle and improved logic
@@ -180,6 +190,7 @@ export default function Map() {
   const [accessFeatures, setAccessFeatures]     = useState([]);
   const [userPrefs, setUserPrefs]               = useState(null);
   const [showLabels, setShowLabels] = useState(false);
+  const [flyTarget, setFlyTarget] = useState(null);
  
   useEffect(() => {
     async function fetchExtras() {
@@ -207,9 +218,13 @@ export default function Map() {
 
       {/* sidebar */}
       <Sidebar
-        onLocationSelect={setSelectedLocation}
-        selectedLocationId={selectedLocation?.id}
-        onLocationsLoaded={setLocations}
+      onLocationSelect={(loc) => {
+        setSelectedLocation(loc);
+        
+        if (loc?.lat && loc?.lng) setFlyTarget([loc.lat, loc.lng]);
+      }}
+      selectedLocationId={selectedLocation?.id}
+      onLocationsLoaded={setLocations}
       />
 
       {/* mapPane */}
@@ -254,6 +269,9 @@ export default function Map() {
               />
             ) : null
           )}
+
+          <FlyTo target={flyTarget} onDone={() => setFlyTarget(null)} />
+
         </MapContainer>
       </div>
 
