@@ -8,10 +8,17 @@ import "./Map.css";
 // customMarkerIcon
 
 // customMarkerIcon with label support
+const STATUS_TEXT = {
+  "#22c55e": "operational",
+  "#f59e0b": "under repair",
+  "#ef4444": "inaccessible",
+};
+
 function makeIcon(color, label = "", showLabel = false) {
+  const statusText = STATUS_TEXT[color] || "unknown";
   const html = `
-    <div style="position:relative;display:flex;flex-direction:column;align-items:center;">
-      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36">
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center;" role="img" aria-label="${label} - ${statusText}">
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36" aria-hidden="true">
         <path d="M14 0C7.373 0 2 5.373 2 12c0 9 12 24 12 24S26 21 26 12C26 5.373 20.627 0 14 0z"
               fill="${color}" stroke="white" stroke-width="1.5"/>
         <circle cx="14" cy="12" r="5" fill="white" opacity=".9"/>
@@ -104,7 +111,10 @@ function BuildingMarker({ building, accessFeatures, userPrefs, showLabel }) {
           {selectedFeatures.length === 0 ? (
             <div style={{ color: "#aaa", fontSize: 12, marginBottom: 8 }}>No selected features for this building.</div>
           ) : (
-            <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8 }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8 }} aria-label="Selected accessibility features">
+              <thead style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)" }}>
+                <tr><th scope="col">Feature</th><th scope="col">Description</th><th scope="col">Status</th></tr>
+              </thead>
               <tbody>
                 {selectedFeatures.map((f) => (
                   <tr key={f.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
@@ -138,7 +148,10 @@ function BuildingMarker({ building, accessFeatures, userPrefs, showLabel }) {
               </button>
 
               {showAll && (
-                <table style={{ width: "100%", borderCollapse: "collapse", borderTop: "1px solid #eee", paddingTop: 6 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", borderTop: "1px solid #eee", paddingTop: 6 }} aria-label="All accessibility features">
+                  <thead style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)" }}>
+                    <tr><th scope="col">Feature</th><th scope="col">Description</th><th scope="col">Status</th></tr>
+                  </thead>
                   <tbody>
                     {otherFeatures.map((f) => (
                       <tr key={f.id} style={{ borderBottom: "1px solid #f0f0f0" }}>

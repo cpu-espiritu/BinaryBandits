@@ -228,7 +228,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
   return (
     <aside style={styles.sidebar}>
       <div style={styles.searchWrap}>
-        <svg style={styles.searchIcon} viewBox="0 0 16 16" fill="none">
+        <svg style={styles.searchIcon} viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <circle
             cx="6.5"
             cy="6.5"
@@ -257,8 +257,8 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
       </div>
 
       <div style={styles.scroll}>
-        {loading && <p style={styles.message}>Loading...</p>}
-        {error && <p style={styles.errorMessage}>{error}</p>}
+        {loading && <p style={styles.message} role="status" aria-live="polite">Loading...</p>}
+        {error && <p style={styles.errorMessage} role="alert">{error}</p>}
 
         {!loading && !error && (
           <>
@@ -303,11 +303,15 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
                     onClick={() => onLocationSelect?.(location)}
                   >
                     <span
+                      aria-hidden="true"
                       style={{
                         ...styles.locationIndicator,
                         background: STATUS_COLOR[status] ?? '#64748b',
                       }}
                     />
+                    <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>
+                      Status: {status.replace(/_/g, ' ')}
+                    </span>
                     <span style={styles.locationText}>
                       <span style={styles.locationName}>
                         {getLocationName(location)}

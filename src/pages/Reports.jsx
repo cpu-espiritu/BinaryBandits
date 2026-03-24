@@ -97,8 +97,8 @@ export default function Reports({ onBack }) {
           backgroundColor: 'var(--surface)', boxShadow: '0 4px 6px rgba(0,0,0,0.3)',
           textAlign: 'center'
         }}>
-          <div style={{ fontSize: 48, marginBottom: 10, color: 'var(--green)' }}>✓</div>
-          <h2 style={{ margin: 0, color: 'var(--green)' }}>Report submitted</h2>
+          <div aria-hidden="true" style={{ fontSize: 48, marginBottom: 10, color: 'var(--green)' }}>✓</div>
+          <h2 style={{ margin: 0, color: 'var(--green)' }} role="status" aria-live="polite">Report submitted</h2>
           <div style={{ color: 'var(--muted)', lineHeight: 1.6 }}>
             Your report for <strong>{selectedLocation?.name}</strong> has been received and is pending review.
           </div>
@@ -171,6 +171,7 @@ export default function Reports({ onBack }) {
             <select
               value={locationId}
               aria-label="Select a location"
+              aria-describedby={errors.location ? "location-error" : undefined}
               onChange={e => { setLocationId(e.target.value); setErrors(p => ({ ...p, location: null })); }}
               style={{
                 padding: '12px', borderRadius: 'var(--radius)',
@@ -183,7 +184,7 @@ export default function Reports({ onBack }) {
                 <option key={l.id} value={l.id}>{l.name}</option>
               ))}
             </select>
-            {errors.location && <div style={{ color: 'var(--red)', fontSize: 12 }}>{errors.location}</div>}
+            {errors.location && <div id="location-error" role="alert" style={{ color: 'var(--red)', fontSize: 12 }}>{errors.location}</div>}
           </div>
 
           {/* feature */}
@@ -194,6 +195,7 @@ export default function Reports({ onBack }) {
             <select
               value={featureId}
               aria-label="Select an accessibility feature"
+              aria-describedby={errors.feature ? "feature-error" : undefined}
               onChange={e => { setFeatureId(e.target.value); setErrors(p => ({ ...p, feature: null })); }}
               disabled={!locationId}
               style={{
@@ -214,7 +216,7 @@ export default function Reports({ onBack }) {
                 {selectedFeature.description}
               </div>
             )}
-            {errors.feature && <div style={{ color: 'var(--red)', fontSize: 12 }}>{errors.feature}</div>}
+            {errors.feature && <div id="feature-error" role="alert" style={{ color: 'var(--red)', fontSize: 12 }}>{errors.feature}</div>}
           </div>
 
           {/* description */}
@@ -225,6 +227,7 @@ export default function Reports({ onBack }) {
             <textarea
               value={description}
               aria-label="Describe the accessibility issue"
+              aria-describedby={errors.description ? "description-error" : undefined}
               onChange={e => { setDesc(e.target.value); if (e.target.value.length >= 20) setErrors(p => ({ ...p, description: null })); }}
               maxLength={1000}
               placeholder="Describe the problem, where exactly it is, and how it affects access…"
@@ -239,13 +242,13 @@ export default function Reports({ onBack }) {
               <div>Be specific.</div>
               <div style={{ color: description.length > 850 ? 'var(--amber)' : 'inherit' }}>{description.length}/1000</div>
             </div>
-            {errors.description && <div style={{ color: 'var(--red)', fontSize: 12 }}>{errors.description}</div>}
+            {errors.description && <div id="description-error" role="alert" style={{ color: 'var(--red)', fontSize: 12 }}>{errors.description}</div>}
           </div>
 
         </div>
 
         {errors.submit && (
-          <div style={{ color: 'var(--red)', background: 'rgba(248, 81, 73, 0.1)', padding: 10, borderRadius: 'var(--radius)' }}>
+          <div role="alert" style={{ color: 'var(--red)', background: 'rgba(248, 81, 73, 0.1)', padding: 10, borderRadius: 'var(--radius)' }}>
             Failed to submit: {errors.submit}
           </div>
         )}

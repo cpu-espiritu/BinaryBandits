@@ -83,7 +83,7 @@ export default function Notification() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
+  if (loading) return <div style={{ padding: "20px" }} role="status" aria-live="polite">Loading...</div>;
 
   return (
     <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px" }}>
