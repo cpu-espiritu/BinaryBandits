@@ -296,10 +296,10 @@ function ReportCard({
         <p style={{ margin: 0 }}><strong>Submitted:</strong> {new Date(r.date_submitted).toLocaleString()}</p>
       )}
 
-      <p style={{ margin: 0 }}><strong>Feature status:</strong></p>
+      <label htmlFor={`feature-status-${r.id}`} style={{ margin: 0, fontWeight: 700 }}>Feature status:</label>
       <select
+        id={`feature-status-${r.id}`}
         value={r.accessibility_features?.status || ""}
-        aria-label="Change feature status"
         onChange={e => onFeatureStatusChange(r.id, e.target.value)}
         style={{
           width: "100%",
@@ -330,9 +330,10 @@ function ReportCard({
         Save Feature Status
       </button>
 
+      <label htmlFor={`mod-note-${r.id}`} style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Moderator note</label>
       <textarea
+        id={`mod-note-${r.id}`}
         placeholder="Moderator note (optional)"
-        aria-label="Moderator note"
         value={r.moderator_note || ""}
         onChange={e => onNoteChange(r.id, e.target.value)}
         style={{

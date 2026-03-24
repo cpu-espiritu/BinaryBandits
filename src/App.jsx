@@ -52,6 +52,18 @@ function App() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
     }
+
+    const pageTitles = {
+      '/login':        'Log In',
+      '/signUp':       'Sign Up',
+      '/map':          'Campus Map',
+      '/userProfile':  'User Profile',
+      '/report':       'New Report',
+      '/moderation':   'Moderation',
+      '/moderatorMap': 'Moderator Map',
+      '/notification': 'Notifications',
+    };
+    document.title = (pageTitles[location.pathname] || 'Campus Map') + ' | AccessMap';
   }, [location.pathname]);
 
   const hideNavbar = location.pathname === '/login' || location.pathname === '/signUp';

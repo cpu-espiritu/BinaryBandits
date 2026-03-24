@@ -53,10 +53,11 @@ export default function SignUp() {
         }}
       >
         <h2 style={{ textAlign: 'center', margin: 0 }}>Sign Up</h2>
+        <label htmlFor="signup-email" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Email address</label>
         <input
+          id="signup-email"
           type='email'
           placeholder='Email'
-          aria-label="Email address"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           style={{
@@ -67,10 +68,11 @@ export default function SignUp() {
             color: 'var(--text)'
           }}
         />
+        <label htmlFor="signup-password" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Password</label>
         <input
+          id="signup-password"
           type='password'
           placeholder='Password'
-          aria-label="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           style={{

@@ -165,12 +165,12 @@ export default function Reports({ onBack }) {
 
           {/* location */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
+            <label htmlFor="report-location" style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
               Location <span style={{ color: 'var(--red)' }}>*</span>
             </label>
             <select
+              id="report-location"
               value={locationId}
-              aria-label="Select a location"
               aria-describedby={errors.location ? "location-error" : undefined}
               onChange={e => { setLocationId(e.target.value); setErrors(p => ({ ...p, location: null })); }}
               style={{
@@ -189,12 +189,12 @@ export default function Reports({ onBack }) {
 
           {/* feature */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
+            <label htmlFor="report-feature" style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
               Feature <span style={{ color: 'var(--red)' }}>*</span>
             </label>
             <select
+              id="report-feature"
               value={featureId}
-              aria-label="Select an accessibility feature"
               aria-describedby={errors.feature ? "feature-error" : undefined}
               onChange={e => { setFeatureId(e.target.value); setErrors(p => ({ ...p, feature: null })); }}
               disabled={!locationId}
@@ -221,12 +221,12 @@ export default function Reports({ onBack }) {
 
           {/* description */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
+            <label htmlFor="report-description" style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase' }}>
               Description <span style={{ color: 'var(--red)' }}>*</span>
             </label>
             <textarea
+              id="report-description"
               value={description}
-              aria-label="Describe the accessibility issue"
               aria-describedby={errors.description ? "description-error" : undefined}
               onChange={e => { setDesc(e.target.value); if (e.target.value.length >= 20) setErrors(p => ({ ...p, description: null })); }}
               maxLength={1000}
@@ -266,6 +266,7 @@ export default function Reports({ onBack }) {
           <button
             onClick={handleSubmit}
             disabled={loading}
+            aria-busy={loading}
             style={{
               flex: 2, padding: '12px', borderRadius: 'var(--radius)',
               background: 'var(--accent)', color: 'white', border: 'none',

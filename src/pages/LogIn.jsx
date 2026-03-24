@@ -52,10 +52,11 @@ export default function LogIn() {
                 }}
             >
                 <h2 style={{ textAlign: 'center', margin: 0 }}>Log In</h2>
+                <label htmlFor="login-email" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Email address</label>
                 <input
+                        id="login-email"
                         type='email'
                         placeholder='Email'
-                        aria-label="Email address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         style={{
@@ -67,10 +68,11 @@ export default function LogIn() {
                         }}
                 />
 
+                <label htmlFor="login-password" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Password</label>
                 <input
+                        id="login-password"
                         type='password'
                         placeholder='Password'
-                        aria-label="Password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         style={{
