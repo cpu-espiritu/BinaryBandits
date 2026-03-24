@@ -25,8 +25,8 @@ export default function Navbar() {
   return (
     <Nav role="navigation" aria-label="Primary">
       <NavContainer>
-        <NavLogo to="/report" onClick={closeMenu}></NavLogo>
-        <MobileIconButton onClick={toggle} aria-expanded={isOpen}>
+        <NavLogo to="/report" onClick={closeMenu} aria-label="Home"></NavLogo>
+        <MobileIconButton onClick={toggle} aria-expanded={isOpen} aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}>
           <span aria-hidden="true">{isOpen ? '✕' : '☰'}</span>
         </MobileIconButton>
         <NavMenu data-open={isOpen}>

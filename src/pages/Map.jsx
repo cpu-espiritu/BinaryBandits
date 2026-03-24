@@ -130,6 +130,8 @@ function BuildingMarker({ building, accessFeatures, userPrefs, showLabel }) {
             <>
               <button
                 onClick={() => setShowAll((v) => !v)}
+                aria-expanded={showAll}
+                aria-label={showAll ? "Hide additional features" : `Show all ${otherFeatures.length} additional features`}
                 style={{ background: "none", border: "none", color: "#3b82f6", fontSize: 12, cursor: "pointer", padding: "4px 0", marginBottom: 4 }}
               >
                 {showAll ? "Hide ▲" : `Show all features (${otherFeatures.length}) ▼`}
@@ -160,8 +162,9 @@ function BuildingMarker({ building, accessFeatures, userPrefs, showLabel }) {
           )}
           {/* reportButton */}
           <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid #eee" }}>
-            <a 
+            <a
             href={`/report?location_id=${building.id}&location_name=${encodeURIComponent(building.name)}`}
+            aria-label={`Report an issue at ${building.name}`}
             style={{
               display: "inline-block",
               padding: "6px 14px",
@@ -233,6 +236,8 @@ export default function Map() {
         <div style={{ position: "absolute", top: 10, right: 10, zIndex: 1000 }}>
           <button
             onClick={() => setShowLabels((v) => !v)}
+            aria-label={showLabels ? "Hide building labels on map" : "Show building labels on map"}
+            aria-pressed={showLabels}
             style={{
               padding: "6px 12px",
               background: showLabels ? "#3b82f6" : "#fff",
@@ -253,6 +258,7 @@ export default function Map() {
           center={[52.4508, -1.9305]}
           zoom={17}
           style={{ height: "100%", width: "100%" }}
+          aria-label="Campus accessibility map"
         >
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

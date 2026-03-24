@@ -299,6 +299,7 @@ function ReportCard({
       <p style={{ margin: 0 }}><strong>Feature status:</strong></p>
       <select
         value={r.accessibility_features?.status || ""}
+        aria-label="Change feature status"
         onChange={e => onFeatureStatusChange(r.id, e.target.value)}
         style={{
           width: "100%",
@@ -331,6 +332,7 @@ function ReportCard({
 
       <textarea
         placeholder="Moderator note (optional)"
+        aria-label="Moderator note"
         value={r.moderator_note || ""}
         onChange={e => onNoteChange(r.id, e.target.value)}
         style={{
@@ -361,6 +363,7 @@ function ReportCard({
         <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
           <button
             onClick={() => onApprove(r.id)}
+            aria-label="Approve this report"
             style={{
               background: "var(--accent)",
               color: "white",
@@ -375,6 +378,7 @@ function ReportCard({
           </button>
           <button
             onClick={() => onReject(r.id)}
+            aria-label="Reject this report"
             style={{
               background: "var(--red)",
               color: "white",

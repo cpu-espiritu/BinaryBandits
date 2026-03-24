@@ -52,9 +52,10 @@ export default function LogIn() {
                 }}
             >
                 <h2 style={{ textAlign: 'center', margin: 0 }}>Log In</h2>
-                <input 
+                <input
                         type='email'
                         placeholder='Email'
+                        aria-label="Email address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         style={{
@@ -66,9 +67,10 @@ export default function LogIn() {
                         }}
                 />
 
-                <input 
+                <input
                         type='password'
                         placeholder='Password'
+                        aria-label="Password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         style={{
@@ -109,6 +111,7 @@ export default function LogIn() {
                         marginTop: '0'
                     }}
                     onClick={() => {navigate('/signUp')}}
+                    aria-label="Sign up for a new account"
                 > Sign Up</button>
             </div>
         </div>

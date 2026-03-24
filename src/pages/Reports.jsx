@@ -152,6 +152,7 @@ export default function Reports({ onBack }) {
               cursor: 'pointer', padding: 0, marginBottom: 10,
               display: 'flex', alignItems: 'center', gap: 5
             }}
+            aria-label="Go back to map"
           >← Back</button>
           <h2 style={{ margin: 0, color: 'var(--text)' }}>New Report</h2>
           <p style={{ margin: '5px 0 0', color: 'var(--muted)', fontSize: '0.9em' }}>
@@ -169,6 +170,7 @@ export default function Reports({ onBack }) {
             </label>
             <select
               value={locationId}
+              aria-label="Select a location"
               onChange={e => { setLocationId(e.target.value); setErrors(p => ({ ...p, location: null })); }}
               style={{
                 padding: '12px', borderRadius: 'var(--radius)',
@@ -191,6 +193,7 @@ export default function Reports({ onBack }) {
             </label>
             <select
               value={featureId}
+              aria-label="Select an accessibility feature"
               onChange={e => { setFeatureId(e.target.value); setErrors(p => ({ ...p, feature: null })); }}
               disabled={!locationId}
               style={{
@@ -221,6 +224,7 @@ export default function Reports({ onBack }) {
             </label>
             <textarea
               value={description}
+              aria-label="Describe the accessibility issue"
               onChange={e => { setDesc(e.target.value); if (e.target.value.length >= 20) setErrors(p => ({ ...p, description: null })); }}
               maxLength={1000}
               placeholder="Describe the problem, where exactly it is, and how it affects access…"

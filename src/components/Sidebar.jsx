@@ -250,6 +250,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
           style={styles.searchInput}
           type="text"
           placeholder="Search locations..."
+          aria-label="Search locations"
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
         />
