@@ -161,3 +161,16 @@ create policy "features_delete_mod"
       and role in ('moderator', 'admin')
     )
   );
+
+create or replace function public.handle_new_user()
+returns trigger as $$
+begin
+  insert into public.accessibility_preferences (user_id) values (new.id);
+  insert into public.user_roles (user_id, role) values (new.id, 'user');
+  return new;
+end;
+$$ language plpgsql security definer;
+ 
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
