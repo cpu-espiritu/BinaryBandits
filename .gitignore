@@ -26,6 +26,8 @@ node_modules
 # production build
 dist
 dist-ssr
+playwright-report
+test-results
 
 # logs
 npm-debug.log*
