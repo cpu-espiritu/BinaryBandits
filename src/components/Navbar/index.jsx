@@ -67,6 +67,43 @@ export default function Navbar() {
 
   return (
     <Nav role="navigation" aria-label="Primary">
+      <a
+        href="#main-content"
+        style={{
+          position: 'absolute',
+          left: '-9999px',
+          top: 'auto',
+          width: '1px',
+          height: '1px',
+          overflow: 'hidden',
+          zIndex: 9999,
+        }}
+        onFocus={(e) => {
+          e.target.style.position = 'fixed';
+          e.target.style.left = '16px';
+          e.target.style.top = '16px';
+          e.target.style.width = 'auto';
+          e.target.style.height = 'auto';
+          e.target.style.overflow = 'visible';
+          e.target.style.background = '#0f172a';
+          e.target.style.color = '#38bdf8';
+          e.target.style.padding = '10px 18px';
+          e.target.style.borderRadius = '6px';
+          e.target.style.fontWeight = '600';
+          e.target.style.fontSize = '14px';
+          e.target.style.textDecoration = 'none';
+          e.target.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)';
+        }}
+        onBlur={(e) => {
+          e.target.style.position = 'absolute';
+          e.target.style.left = '-9999px';
+          e.target.style.width = '1px';
+          e.target.style.height = '1px';
+          e.target.style.overflow = 'hidden';
+        }}
+      >
+        Skip to main content
+      </a>
       <NavContainer>
         <NavLogo to="/report" onClick={closeMenu} aria-label="Home"></NavLogo>
         <MobileIconButton ref={toggleRef} onClick={toggle} aria-expanded={isOpen} aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}>

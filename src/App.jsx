@@ -59,9 +59,11 @@ function App() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
       {!hideNavbar && <Navbar />}
-      <div 
+      <main
+        id="main-content"
         ref={scrollRef}
-        style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', width: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}
+        tabIndex={-1}
+        style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', width: '100%', display: 'flex', flexDirection: 'column', position: 'relative', outline: 'none' }}
       >
         <Routes>
           <Route path="/" element={<Navigate to="/map" replace />} />
@@ -132,7 +134,7 @@ function App() {
           {/* Catch-all — unknown routes go to map */}
           <Route path="*" element={<Navigate to="/map" replace />} />
         </Routes>
-      </div>
+      </main>
     </div>
   )
 }
