@@ -207,6 +207,7 @@ export default function Map() {
   const [userPrefs, setUserPrefs]               = useState(null);
   const [showLabels, setShowLabels] = useState(false);
   const [flyTarget, setFlyTarget] = useState(null);
+  const [listView, setListView] = useState(false);
  
   useEffect(() => {
     async function fetchExtras() {
@@ -245,8 +246,25 @@ export default function Map() {
 
       {/* mapPane */}
       <div className="am-map" style={{ position: "relative" }}>
-        {/* labelsToggle */}
-        <div style={{ position: "absolute", top: 10, right: 10, zIndex: 1000 }}>
+        {/* controls */}
+        <div style={{ position: "absolute", top: 10, right: 10, zIndex: 1000, display: "flex", gap: 6 }}>
+          <button
+            onClick={() => setListView((v) => !v)}
+            aria-pressed={listView}
+            style={{
+              padding: "6px 12px",
+              background: listView ? "#3b82f6" : "#fff",
+              color: listView ? "#fff" : "#333",
+              border: "1px solid #ccc",
+              borderRadius: 6,
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: "pointer",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.2)",
+            }}
+          >
+            {listView ? "Map View" : "List View"}
+          </button>
           <button
             onClick={() => setShowLabels((v) => !v)}
             aria-label={showLabels ? "Hide building labels on map" : "Show building labels on map"}
@@ -267,31 +285,98 @@ export default function Map() {
           </button>
         </div>
 
-        <MapContainer
-          center={[52.4508, -1.9305]}
-          zoom={17}
-          style={{ height: "100%", width: "100%" }}
-          aria-label="Campus accessibility map"
-        >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution="© OpenStreetMap contributors"
-          />
-          {locations.map((b) =>
-            b.lat && b.lng ? (
-              <BuildingMarker
-                key={b.id}
-                building={b}
-                accessFeatures={accessFeatures}
-                userPrefs={userPrefs}
-                showLabel={showLabels}
-              />
-            ) : null
-          )}
+        {listView ? (
+          <div style={{ height: "100%", overflowY: "auto", padding: "50px 20px 20px" }} role="region" aria-label="Accessible list of locations">
+            <h2 style={{ margin: "0 0 16px", fontSize: 16 }}>All Locations</h2>
+            {locations.length === 0 && <p>No locations found.</p>}
+            {locations.map((b) => {
+              const bFeatures = accessFeatures.filter((f) => String(f.location_id) === String(b.id));
+              return (
+                <div key={b.id} style={{
+                  padding: "14px", marginBottom: "10px", border: "1px solid #ddd",
+                  borderRadius: 8, background: "#fff"
+                }}>
+                  <h3 style={{ margin: "0 0 6px", fontSize: 15 }}>
+                    {b.name}
+                    <span style={{
+                      marginLeft: 8, fontSize: 12, fontWeight: 600,
+                      color: b.status === "operational" ? "#22c55e" : b.status === "under_repair" ? "#f59e0b" : "#ef4444"
+                    }}>
+                      ({b.status ? b.status.replace(/_/g, " ") : "unknown"})
+                    </span>
+                  </h3>
+                  {bFeatures.length === 0 ? (
+                    <p style={{ margin: 0, fontSize: 13, color: "#888" }}>No accessibility features listed.</p>
+                  ) : (
+                    <table style={{ width: "100%", borderCollapse: "collapse" }} aria-label={`Accessibility features at ${b.name}`}>
+                      <thead>
+                        <tr style={{ borderBottom: "1px solid #eee" }}>
+                          <th scope="col" style={{ textAlign: "left", padding: "4px 8px 4px 0", fontSize: 12, color: "#666" }}>Feature</th>
+                          <th scope="col" style={{ textAlign: "left", padding: "4px 8px", fontSize: 12, color: "#666" }}>Description</th>
+                          <th scope="col" style={{ textAlign: "left", padding: "4px 0", fontSize: 12, color: "#666" }}>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bFeatures.map((f) => (
+                          <tr key={f.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
+                            <td style={{ padding: "5px 8px 5px 0", fontSize: 13, fontWeight: 600, textTransform: "capitalize" }}>
+                              {f.type?.replace(/_/g, " ")}
+                            </td>
+                            <td style={{ padding: "5px 8px", fontSize: 13, color: "#555" }}>
+                              {f.description}
+                            </td>
+                            <td style={{ padding: "5px 0", fontSize: 12, fontWeight: 600,
+                              color: f.status === "operational" ? "#22c55e" : f.status === "under_repair" ? "#f59e0b" : "#ef4444"
+                            }}>
+                              {f.status?.replace(/_/g, " ")}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                  <a
+                    href={`/report?location_id=${b.id}&location_name=${encodeURIComponent(b.name)}`}
+                    aria-label={`Report an issue at ${b.name}`}
+                    style={{
+                      display: "inline-block", marginTop: 8, padding: "5px 12px",
+                      background: "#3b82f6", color: "white", borderRadius: 6,
+                      fontSize: 12, fontWeight: 600, textDecoration: "none"
+                    }}
+                  >
+                    Report an Issue
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <MapContainer
+            center={[52.4508, -1.9305]}
+            zoom={17}
+            style={{ height: "100%", width: "100%" }}
+            aria-label="Campus accessibility map"
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution="© OpenStreetMap contributors"
+            />
+            {locations.map((b) =>
+              b.lat && b.lng ? (
+                <BuildingMarker
+                  key={b.id}
+                  building={b}
+                  accessFeatures={accessFeatures}
+                  userPrefs={userPrefs}
+                  showLabel={showLabels}
+                />
+              ) : null
+            )}
 
-          <FlyTo target={flyTarget} onDone={() => setFlyTarget(null)} />
+            <FlyTo target={flyTarget} onDone={() => setFlyTarget(null)} />
 
-        </MapContainer>
+          </MapContainer>
+        )}
       </div>
 
     </div>
