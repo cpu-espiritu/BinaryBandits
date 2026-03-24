@@ -28,5 +28,3 @@ To create the databse from scratch:
    alter publication supabase_realtime add table public.notifications;
    alter publication supabase_realtime add table public.reports;
    alter publication supabase_realtime add table public.accessibility_features;
-
-## Tables
