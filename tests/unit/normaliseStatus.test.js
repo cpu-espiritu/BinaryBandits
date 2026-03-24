@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 
-// Convert status string formats into the standard values (operational, under_repair or inaccessible)
 function normaliseStatus(value) {
   const normalised = String(value ?? '').trim().toLowerCase().replace(/\s+/g, '_')
   if (normalised === 'underrepair')    return 'under_repair'
