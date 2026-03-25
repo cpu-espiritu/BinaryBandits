@@ -52,7 +52,9 @@ export default function LogIn() {
                 }}
             >
                 <h2 style={{ textAlign: 'center', margin: 0 }}>Log In</h2>
-                <input 
+                <label htmlFor="login-email" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Email address</label>
+                <input
+                        id="login-email"
                         type='email'
                         placeholder='Email'
                         value={email}
@@ -66,7 +68,9 @@ export default function LogIn() {
                         }}
                 />
 
-                <input 
+                <label htmlFor="login-password" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Password</label>
+                <input
+                        id="login-password"
                         type='password'
                         placeholder='Password'
                         value={password}
@@ -109,6 +113,7 @@ export default function LogIn() {
                         marginTop: '0'
                     }}
                     onClick={() => {navigate('/signUp')}}
+                    aria-label="Sign up for a new account"
                 > Sign Up</button>
             </div>
         </div>

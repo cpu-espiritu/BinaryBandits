@@ -83,7 +83,7 @@ export default function Notification() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
+  if (loading) return <div style={{ padding: "20px" }} role="status" aria-live="polite">Loading...</div>;
 
   return (
     <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px" }}>
@@ -96,7 +96,9 @@ export default function Notification() {
         <h1>
           Notifications
           {unreadCount > 0 && (
-            <span style={{
+            <span
+              aria-label={`${unreadCount} unread notifications`}
+              style={{
               marginLeft: "10px",
               background: "red",
               color: "white",
@@ -155,6 +157,7 @@ export default function Notification() {
               {!n.is_read && (
                 <button
                   onClick={() => markAsRead(n.id)}
+                  aria-label="Mark this notification as read"
                   style={{ fontSize: "12px", cursor: "pointer" }}
                 >
                   Mark read
@@ -162,6 +165,7 @@ export default function Notification() {
               )}
               <button
                 onClick={() => deleteNotification(n.id)}
+                aria-label="Delete this notification"
                 style={{
                   fontSize: "12px",
                   cursor: "pointer",
