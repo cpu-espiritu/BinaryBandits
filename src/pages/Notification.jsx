@@ -83,7 +83,7 @@ export default function Notification() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
+  if (loading) return <div style={{ padding: "20px" }} role="status" aria-live="polite">Loading...</div>;
 
   return (
     <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px" }}>
@@ -96,7 +96,9 @@ export default function Notification() {
         <h1>
           Notifications
           {unreadCount > 0 && (
-            <span style={{
+            <span
+              aria-label={`${unreadCount} unread notifications`}
+              style={{
               marginLeft: "10px",
               background: "red",
               color: "white",
@@ -110,23 +112,31 @@ export default function Notification() {
         </h1>
 
         {unreadCount > 0 && (
-          <button onClick={markAllAsRead} style={{ cursor: "pointer" }}>
+          <button onClick={markAllAsRead} style={{
+            cursor: "pointer",
+            background: "var(--accent)",
+            color: "white",
+            border: "none",
+            borderRadius: "var(--radius)",
+            padding: "6px 12px",
+            fontWeight: 600
+          }}>
             Mark all as read
           </button>
         )}
       </div>
 
       {notifications.length === 0 ? (
-        <p style={{ color: "#999" }}>No notifications yet.</p>
+        <p style={{ color: "var(--muted)" }}>No notifications yet.</p>
       ) : (
         notifications.map((n) => (
           <div key={n.id} style={{
-            border: "1px solid #ccc",
-            borderLeft: n.is_read ? "1px solid #ccc" : "4px solid #0088ff",
-            borderRadius: "8px",
+            border: "1px solid var(--border)",
+            borderLeft: n.is_read ? "1px solid var(--border)" : "4px solid var(--accent)",
+            borderRadius: "var(--radius)",
             padding: "14px",
             marginBottom: "10px",
-            background: n.is_read ? "white" : "#f0f7ff",
+            background: n.is_read ? "var(--surface)" : "var(--surface2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "flex-start",
@@ -134,18 +144,18 @@ export default function Notification() {
           }}>
             <div style={{ flex: 1 }}>
               {/* Notification message */}
-              <p style={{ margin: "0 0 6px 0" }}>{n.message}</p>
+              <p style={{ margin: "0 0 6px 0", color: "var(--text)" }}>{n.message}</p>
 
               {/* Related report info from the join */}
               {n.reports && (
-                <p style={{ margin: "0 0 6px 0", fontSize: "13px", color: "#666" }}>
+                <p style={{ margin: "0 0 6px 0", fontSize: "13px", color: "var(--muted)" }}>
                   {n.reports.accessibility_features?.locations?.name} —{" "}
                   {n.reports.accessibility_features?.type}
                 </p>
               )}
 
               {/* Timestamp */}
-              <p style={{ margin: 0, fontSize: "12px", color: "#999" }}>
+              <p style={{ margin: 0, fontSize: "12px", color: "var(--muted)" }}>
                 {new Date(n.created_at).toLocaleString()}
               </p>
             </div>
@@ -155,19 +165,30 @@ export default function Notification() {
               {!n.is_read && (
                 <button
                   onClick={() => markAsRead(n.id)}
-                  style={{ fontSize: "12px", cursor: "pointer" }}
+                  aria-label="Mark this notification as read"
+                  style={{
+                    fontSize: "12px",
+                    cursor: "pointer",
+                    background: "var(--accent)",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "var(--radius)",
+                    padding: "4px 8px",
+                    fontWeight: 600
+                  }}
                 >
                   Mark read
                 </button>
               )}
               <button
                 onClick={() => deleteNotification(n.id)}
+                aria-label="Delete this notification"
                 style={{
                   fontSize: "12px",
                   cursor: "pointer",
                   background: "none",
-                  color: "red",
-                  border: "1px solid red",
+                  color: "var(--red)",
+                  border: "1px solid var(--red)",
                   borderRadius: "4px",
                   padding: "2px 6px"
                 }}

@@ -67,18 +67,6 @@ create table public.notification (
     created_at timestamptz default now()
 )
 
--- Study spaces
-create table public.study_spaces (
-    id uuid primary key default uuid_generate_v4(), -- ID based on random numbers
-    location_id uuid references public.locations(id) on delete cascade,
-    name text not null,
-    noise_level text default 'medium',  -- 'quiet' | 'medium' | 'loud'
-    is_step_free boolean default true,
-    capacity int default 0,
-    occupancy text default 'low',     -- 'low' | 'medium' | 'high'
-    updated_at timestamptz default now()
-)
-
 -- Row level security for all tables
 alter table public.locations enable row level security;
 alter table public.accessibility_features enable row level security;
@@ -86,58 +74,103 @@ alter table public.accessibility_preferences enable row level security;
 alter table public.user_roles enable row level security;
 alter table public.reports enable row level security;
 alter table public.notifications enable row level security;
-alter table public.study_spaces enable row level security;
 
 -- Enable replication on tables that need real-time
 alter publication supabase_realtime add table public.reports;
 alter publication supabase_realtime add table public.accessibility_features;
 alter publication supabase_realtime add table public.notifications;
 
--- For everyone:
--- Read locations and features
+-- Everyone can read locations & features
 create policy "locations_read_all" on public.locations for select using (true);
 create policy "features_read_all" on public.accessibility_features for select using (true);
-create policy "study_read_all" on public.study_spaces for select using (true);
-
--- For authenicated users:
--- Read all reports
+ 
+-- Authenticated users can read all reports
 create policy "reports_read_all" on public.reports for select using (auth.uid() is not null);
-
--- Manage their own preferences
+ 
+-- Users manage their own preferences
 create policy "prefs_own" on public.accessibility_preferences for all using (auth.uid() = user_id);
-
--- Manage their own notifications
+ 
+-- Users manage their own notifications
 create policy "notifs_own" on public.notifications for all using (auth.uid() = user_id);
-
--- Insert reports
+ 
+-- Authenticated users can insert reports
 create policy "reports_insert" on public.reports for insert with check (auth.uid() = user_id);
-
--- Read their own role
+ 
+-- Users can read their own role
 create policy "roles_read_own" on public.user_roles for select using (auth.uid() = user_id);
-
--- For moderators:
--- Update reports
-
-create policy "reports_update_mod"   on public.reports for update using (
-  exists (select 1 from public.user_roles where user_id = auth.uid() and role  = "moderator")
+ 
+-- Moderators/admins: update reports and features (use service role or custom function for this)
+create policy "reports_update_mod"   on public.reports                  for update using (
+  exists (select 1 from public.user_roles where user_id = auth.uid() and role in ('moderator','admin'))
+);
+create policy "features_update_mod" on public.accessibility_features for update using (
+  exists (select 1 from public.user_roles where user_id = auth.uid() and role in ('moderator','admin'))
 );
 
--- Updates accessibility features
-create policy "features_update_mod"  on public.accessibility_features for update using (
-  exists (select 1 from public.user_roles where user_id = auth.uid() and role = "moderator")
-);
+-- Moderators can insert new locations
+create policy "locations_insert_mod"
+  on public.locations for insert
+  with check (
+    exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid()
+      and role in ('moderator', 'admin')
+    )
+  );
 
--- Auto-create preferences on sign up
+-- Moderators can update existing locations
+create policy "locations_update_mod"
+  on public.locations for update
+  using (
+    exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid()
+      and role in ('moderator', 'admin')
+    )
+  );
+
+-- Moderators can delete locations
+create policy "locations_delete_mod"
+  on public.locations for delete
+  using (
+    exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid()
+      and role in ('moderator', 'admin')
+    )
+  );
+
+-- Moderators can insert new accessibility features
+create policy "features_insert_mod"
+  on public.accessibility_features for insert
+  with check (
+    exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid()
+      and role in ('moderator', 'admin')
+    )
+  );
+
+-- Moderators can delete accessibility features
+create policy "features_delete_mod"
+  on public.accessibility_features for delete
+  using (
+    exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid()
+      and role in ('moderator', 'admin')
+    )
+  );
+
 create or replace function public.handle_new_user()
 returns trigger as $$
 begin
-    insert into public.accessibility_preferences (user_id) values (new.id);
-    insert into public.user_roles (user_id, role) values (new.id, 'user');
-    return new;
+  insert into public.accessibility_preferences (user_id) values (new.id);
+  insert into public.user_roles (user_id, role) values (new.id, 'user');
+  return new;
 end;
 $$ language plpgsql security definer;
-
--- Execute insert on sign up
+ 
 create trigger on_auth_user_created
-    after insert on auth.users
-    for each row execute function public.handle_new_user();
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
