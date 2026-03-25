@@ -2,22 +2,18 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 
 const STATUS_OPTIONS = [
-  { id: 'operational', label: 'Operational', color: 'var(--status-green)', textColor: 'var(--status-text-dark)' },
-  { id: 'under_repair', label: 'Under Repair', color: 'var(--status-yellow)', textColor: 'var(--status-text-dark)' },
-  { id: 'inaccessible', label: 'Inaccessible', color: 'var(--status-red)', textColor: '#fff' },
+  { id: 'operational', label: 'Operational', color: 'var(--status-green, #22c55e)' },
+  { id: 'under_repair', label: 'Under Repair', color: 'var(--status-yellow, #f59e0b)' },
+  { id: 'inaccessible', label: 'Inaccessible', color: 'var(--status-red, #ef4444)' },
 ];
 
 const STATUS_COLOR = {
-  operational: 'var(--status-green)',
-  under_repair: 'var(--status-yellow)',
-  inaccessible: 'var(--status-red)',
+  operational: 'var(--status-green, #22c55e)',
+  under_repair: 'var(--status-yellow, #f59e0b)',
+  inaccessible: 'var(--status-red, #ef4444)',
 };
 
-const STATUS_TEXT_COLOR = {
-  operational: 'var(--status-text-dark)',
-  under_repair: 'var(--status-text-dark)',
-  inaccessible: '#fff',
-};
+
 
 export default function Sidebar({ onLocationSelect, selectedLocationId, onLocationsLoaded }) {
   const [locations, setLocations] = useState([]);
@@ -46,8 +42,10 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
         ]);
 
         if (locRes.error) throw locRes.error;
-        if (prefRes.error) throw prefRes.error;
         if (featureRes.error) throw featureRes.error;
+        if (prefRes.error) {
+          console.warn('Preferences query failed:', prefRes.error.message);
+        }
 
         const nextLocations = locRes.data ?? [];
         const nextPreferences = prefRes.data ?? [];
@@ -157,46 +155,38 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
 
     return possibleNames.includes(preferenceLabel);
   }
-   
+
   const filteredLocations = useMemo(() => {
-  const anyFeatureFilterOff = Object.values(featureFilters).some((value) => !value);
+    const anyFeatureFilterOff = Object.values(featureFilters).some((value) => !value);
 
-  return locations.filter((location) => {
-    const locationStatus = getLocationStatus(location.id);
-    if (!statusFilters[locationStatus]) {
-      return false;
-    }
+    return locations.filter((location) => {
+      const locationStatus = getLocationStatus(location.id);
+      if (!statusFilters[locationStatus]) return false;
 
-    if (anyFeatureFilterOff) {
-      const activePreferenceIds = Object.entries(featureFilters)
-        .filter(([, enabled]) => enabled)
-        .map(([id]) => id);
+      if (anyFeatureFilterOff) {
+        const activePreferenceIds = Object.entries(featureFilters)
+          .filter(([, enabled]) => enabled)
+          .map(([id]) => id);
 
-      const matchesAnyActivePreference = getLocationRows(location.id).some((row) =>
-        preferences.some(
-          (preference) =>
-            activePreferenceIds.includes(String(preference.id)) &&
-            rowMatchesPreference(row, preference),
-        ),
-      );
+        const matchesAnyActivePreference = getLocationRows(location.id).some((row) =>
+          preferences.some(
+            (preference) =>
+              activePreferenceIds.includes(String(preference.id)) &&
+              rowMatchesPreference(row, preference),
+          ),
+        );
 
-      if (!matchesAnyActivePreference) {
-        return false;
+        if (!matchesAnyActivePreference) return false;
       }
-    }
 
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) {
-      return true;
-    }
+      const query = searchQuery.trim().toLowerCase();
+      if (!query) return true;
 
-    return (
-      getLocationName(location).toLowerCase().includes(query) ||
-      getLocationDescription(location).toLowerCase().includes(query)
-    );
-  }).sort((a, b) =>
-    getLocationName(a).localeCompare(getLocationName(b))
-  );
+      return (
+        getLocationName(location).toLowerCase().includes(query) ||
+        getLocationDescription(location).toLowerCase().includes(query)
+      );
+    }).sort((a, b) => getLocationName(a).localeCompare(getLocationName(b)));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locations, statusFilters, featureFilters, preferences, searchQuery, accessFeatures]);
 
@@ -222,7 +212,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
     );
     setSearchQuery('');
   }
-  
+
   useEffect(() => {
     onLocationsLoaded?.(
       filteredLocations.map((loc) => ({
@@ -231,6 +221,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
       }))
     );
   }, [filteredLocations, onLocationsLoaded]);
+
   return (
     <aside className="sidebar" style={styles.sidebar}>
       <div style={styles.searchWrap}>
@@ -263,8 +254,16 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
       </div>
 
       <div style={styles.scroll}>
-        {loading && <p style={styles.message} role="status" aria-live="polite">Loading...</p>}
-        {error && <p style={styles.errorMessage} role="alert">{error}</p>}
+        {loading && (
+          <p style={styles.message} role="status" aria-live="polite">
+            Loading...
+          </p>
+        )}
+        {error && (
+          <p style={styles.errorMessage} role="alert">
+            {error}
+          </p>
+        )}
 
         {!loading && !error && (
           <>
@@ -281,17 +280,13 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
                     style={{
                       ...styles.statusDot,
                       background: status.color,
-                      color: status.textColor,
                       border: '1px solid #222',
                     }}
                   />
-                  <span style={{ ...styles.filterLabel, color: status.textColor }}>{status.label}</span>
+                  <span style={styles.filterLabel}>{status.label}</span>
                 </FilterRow>
               ))}
             </Section>
-
-
-            {/* FEATURE TYPES section removed as requested */}
 
             <Section title={`LOCATIONS (${filteredLocations.length})`}>
               {filteredLocations.length === 0 && (
@@ -300,8 +295,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
 
               {filteredLocations.map((location) => {
                 const status = getLocationStatus(location.id);
-                const active =
-                  String(selectedLocationId) === String(location.id);
+                const active = String(selectedLocationId) === String(location.id);
 
                 return (
                   <button
@@ -318,11 +312,12 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
                       style={{
                         ...styles.locationIndicator,
                         background: STATUS_COLOR[status] ?? '#64748b',
-                        color: STATUS_TEXT_COLOR[status] ?? '#000',
                         border: '1px solid #222',
                       }}
                     />
-                    <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>
+                    <span
+                      style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}
+                    >
                       Status: {status.replace(/_/g, ' ')}
                     </span>
                     <span style={styles.locationText}>
@@ -341,17 +336,9 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
             </Section>
 
             <Section title="MAP LEGEND">
-              <LegendRow
-                color="var(--status-green)"
-                textColor="var(--status-text-dark)"
-                label="All features operational"
-              />
-              <LegendRow
-                color="var(--status-yellow)"
-                textColor="var(--status-text-dark)"
-                label="Some features under repair"
-              />
-              <LegendRow color="var(--status-red)" textColor="#fff" label="Feature inaccessible" />
+              <LegendRow color="var(--status-green, #22c55e)" label="All features operational" />
+              <LegendRow color="var(--status-yellow, #f59e0b)" label="Some features under repair" />
+              <LegendRow color="var(--status-red, #ef4444)" label="Feature inaccessible" />
             </Section>
           </>
         )}
@@ -373,26 +360,13 @@ function FilterRow({ children }) {
   return <label style={styles.filterRow}>{children}</label>;
 }
 
-function LegendRow({ color, textColor, label }) {
+function LegendRow({ color, label }) {
   return (
     <div style={styles.legendRow}>
-      <span style={{ ...styles.statusDot, background: color, color: textColor, border: '1px solid #222' }} />
-      <span style={{ ...styles.legendText, color: textColor }}>{label}</span>
+      <span style={{ ...styles.statusDot, background: color, border: '1px solid #222' }} />
+      <span style={styles.legendText}>{label}</span>
     </div>
   );
-}
-
-function getFeatureGlyph(label) {
-  const key = label.toLowerCase();
-  if (key.includes('lift')) return 'LF';
-  if (key.includes('ramp')) return 'RP';
-  if (key.includes('door')) return 'DR';
-  if (key.includes('tactile')) return 'TC';
-  if (key.includes('path')) return 'PT';
-  if (key.includes('seat')) return 'ST';
-  if (key.includes('toilet')) return 'WC';
-  if (key.includes('wheelchair')) return 'WH';
-  return label.slice(0, 2).toUpperCase();
 }
 
 const styles = {
@@ -427,8 +401,8 @@ const styles = {
     width: '100%',
     boxSizing: 'border-box',
     border: '1px solid rgba(148, 163, 184, 0.16)',
-    background: '#1b2a39',
-    color: '#d9e4ef',
+    background: 'var(--sidebar-input-bg, #1b2a39)',
+    color: 'var(--sidebar-text, #d9e4ef)',
     borderRadius: 12,
     padding: '11px 14px 11px 34px',
     fontSize: 15,
@@ -448,7 +422,7 @@ const styles = {
     fontSize: 12,
     lineHeight: 1.2,
     letterSpacing: '0.08em',
-    color: '#6f879f',
+    color: 'var(--sidebar-muted, #6f879f)',
     textTransform: 'uppercase',
     fontWeight: 700,
   },
@@ -473,21 +447,8 @@ const styles = {
     borderRadius: '50%',
     flexShrink: 0,
   },
-  featureBadge: {
-    width: 18,
-    height: 18,
-    borderRadius: 5,
-    background: 'linear-gradient(180deg, #3195ff 0%, #1b6dd8 100%)',
-    color: '#eff6ff',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: 9,
-    fontWeight: 700,
-    flexShrink: 0,
-  },
   filterLabel: {
-    color: '#dde7f1',
+    color: 'var(--sidebar-text, #dde7f1)',
     fontSize: 14,
     lineHeight: 1.3,
   },
@@ -513,6 +474,7 @@ const styles = {
     color: 'inherit',
     textAlign: 'left',
     cursor: 'pointer',
+    position: 'relative',
   },
   locationButtonActive: {
     background: 'rgba(20, 217, 245, 0.08)',
@@ -534,13 +496,13 @@ const styles = {
     fontSize: 15,
     lineHeight: 1.25,
     fontWeight: 600,
-    color: '#f1f5f9',
+    color: 'var(--sidebar-text, #f1f5f9)',
   },
   locationDescription: {
     marginTop: 4,
     fontSize: 13,
     lineHeight: 1.35,
-    color: '#7f93a8',
+    color: 'var(--sidebar-muted, #7f93a8)',
   },
   legendRow: {
     display: 'flex',
@@ -549,12 +511,12 @@ const styles = {
     padding: '4px 0',
   },
   legendText: {
-    color: '#7f93a8',
+    color: 'var(--sidebar-muted, #7f93a8)',
     fontSize: 13,
   },
   message: {
     margin: 0,
-    color: '#7f93a8',
+    color: 'var(--sidebar-muted, #7f93a8)',
     fontSize: 13,
   },
   errorMessage: {
