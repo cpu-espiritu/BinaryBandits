@@ -12,7 +12,7 @@ test.describe('cross-browser smoke test', () => {
   test('root route redirects unauthenticated users to login', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page).toHaveURL(/\/logIn$/)
+    await expect(page).toHaveURL(/\/login$/i)
     await expect(page.getByRole('heading', { name: /log in/i })).toBeVisible()
     await expect(page.getByPlaceholder('Email')).toBeVisible()
     await expect(page.getByPlaceholder('Password')).toBeVisible()
@@ -24,7 +24,6 @@ test.describe('cross-browser smoke test', () => {
 
     await expect(page).toHaveURL(/\/signUp$/)
     await expect(page.getByRole('heading', { name: /sign up/i })).toBeVisible()
-    await expect(page.getByPlaceholder('Name')).toBeVisible()
     await expect(page.getByPlaceholder('Email')).toBeVisible()
     await expect(page.getByPlaceholder('Password')).toBeVisible()
     await expect(page.getByRole('button', { name: /sign up/i })).toBeVisible()
@@ -34,7 +33,7 @@ test.describe('cross-browser smoke test', () => {
     test(`redirects unauthenticated users away from ${route}`, async ({ page }) => {
       await page.goto(route)
 
-      await expect(page).toHaveURL(/\/logIn$/)
+      await expect(page).toHaveURL(/\/login$/i)
       await expect(page.getByRole('heading', { name: /log in/i })).toBeVisible()
     })
   }

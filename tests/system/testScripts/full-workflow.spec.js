@@ -236,10 +236,6 @@ test.describe('full workflow', () => {
     await page.getByPlaceholder('Password').fill('Password123!')
     await page.getByRole('button', { name: /^log in$/i }).click()
 
-    await expect(page).toHaveURL(/\/userProfile$/)
-    await expect(page.getByRole('heading', { name: /user profile/i })).toBeVisible()
-
-    await page.getByRole('link', { name: /^map$/i }).click()
     await expect(page).toHaveURL(/\/map$/)
     await expect(page.getByPlaceholder('Search locations...')).toBeVisible()
 

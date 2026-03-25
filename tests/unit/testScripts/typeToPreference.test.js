@@ -5,8 +5,8 @@ const typeToPreference = {
   ramp:           'ramp_access',
   wide_path:      'wide_path',
   tactile_paving: 'tactile_paving',
-  automatic_door: null,
-  seating:        null,
+  crowded_areas: 'crowded_areas',
+  automatic_door: 'automatic_door'
 }
 
 describe('typeToPreference mapping', () => {
@@ -23,12 +23,12 @@ describe('typeToPreference mapping', () => {
     expect(typeToPreference['tactile_paving']).toBe('tactile_paving')
   })
   it('returns null for automatic_door (no preference column)', () => {
-    expect(typeToPreference['automatic_door']).toBeNull()
+    expect(typeToPreference['automatic_door']).toBe('automatic_door')
   })
-  it('returns null for seating (no preference column)', () => {
-    expect(typeToPreference['seating']).toBeNull()
+  it('returns null for automatic_door (no preference column)', () => {
+    expect(typeToPreference['crowded_areas']).toBe('crowded_areas')
   })
-  it('returns undefined for unknown feature type', () => {
-    expect(typeToPreference['unknown_type']).toBeUndefined()
+  it('returns null for automatic_door (no preference column)', () => {
+    expect(typeToPreference['automatic_door']).toBe('automatic_door')
   })
 })

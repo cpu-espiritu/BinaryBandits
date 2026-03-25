@@ -17,7 +17,7 @@ const chainMock = {
   delete: vi.fn().mockReturnThis(),
 }
 
-vi.mock('../../src/lib/supabase', () => ({
+vi.mock('../../../src/lib/supabase', () => ({
   supabase: {
     auth: {
       getSession: vi.fn().mockResolvedValue({ data: { session: null } }),
@@ -47,7 +47,7 @@ const mockAuthValue = {
   updateProfile: vi.fn(),
 }
 
-vi.mock('../../src/contexts/AuthContext', async () => {
+vi.mock('../../../src/contexts/AuthContext', async () => {
   const { createContext } = await import('react')
   const ctx = createContext(null)
   return {
@@ -57,17 +57,17 @@ vi.mock('../../src/contexts/AuthContext', async () => {
   }
 })
 
-vi.mock('../../src/hooks/useAuth', () => ({
+vi.mock('../../../src/hooks/useAuth', () => ({
   useAuth: () => mockAuthValue,
 }))
 
-import LogIn from '../../src/pages/LogIn'
-import SignUp from '../../src/pages/SignUp'
-import Reports from '../../src/pages/Reports'
-import Moderation from '../../src/pages/Moderation'
-import UserProfile from '../../src/pages/UserProfile'
-import Notification from '../../src/pages/Notification'
-import Navbar from '../../src/components/Navbar/index'
+import LogIn from '../../../src/pages/LogIn'
+import SignUp from '../../../src/pages/SignUp'
+import Reports from '../../../src/pages/Reports'
+import Moderation from '../../../src/pages/Moderation'
+import UserProfile from '../../../src/pages/UserProfile'
+import Notification from '../../../src/pages/Notification'
+import Navbar from '../../../src/components/Navbar/index'
 
 // Helper to render with router
 function renderWith(ui) {

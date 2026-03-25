@@ -30,16 +30,12 @@ test.describe('keyboard accessibility', () => {
   test('sign up page preserves tab order and allows keyboard return to login', async ({ page }) => {
     await page.goto('/signUp')
 
-    const nameInput = page.getByPlaceholder('Name')
     const emailInput = page.getByPlaceholder('Email')
     const passwordInput = page.getByPlaceholder('Password')
     const signUpButton = page.getByRole('button', { name: /^sign up$/i }).first()
     const loginButton = page.getByRole('button', { name: /^log in$/i })
 
-    await nameInput.focus()
-    await expect(nameInput).toBeFocused()
-
-    await page.keyboard.press('Tab')
+    await emailInput.focus()
     await expect(emailInput).toBeFocused()
 
     await page.keyboard.press('Tab')
@@ -52,6 +48,6 @@ test.describe('keyboard accessibility', () => {
     await expect(loginButton).toBeFocused()
 
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/\/logIn$/)
+    await expect(page).toHaveURL(/\/login$/i)
   })
 })

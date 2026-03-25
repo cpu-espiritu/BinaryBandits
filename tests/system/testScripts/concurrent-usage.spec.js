@@ -292,7 +292,7 @@ async function login(page, email) {
   await page.getByPlaceholder('Email').fill(email)
   await page.getByPlaceholder('Password').fill('Password123!')
   await page.getByRole('button', { name: /^log in$/i }).click()
-  await expect(page).toHaveURL(/\/userProfile$/)
+  await expect(page).toHaveURL(/\/map$/)
 }
 
 async function submitReport(page, description) {

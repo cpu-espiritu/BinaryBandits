@@ -182,7 +182,7 @@ async function login(page) {
   await page.getByPlaceholder('Email').fill(sessionUser.email)
   await page.getByPlaceholder('Password').fill('Password123!')
   await page.getByRole('button', { name: /^log in$/i }).click()
-  await expect(page).toHaveURL(/\/userProfile$/)
+  await expect(page).toHaveURL(/\/map$/)
 }
 
 async function expectKeyboardReachable(page, locator) {
@@ -231,7 +231,6 @@ test.describe('multi-page accessibility smoke', () => {
     await page.goto('/signUp')
     await expect(page.getByRole('heading', { name: /sign up/i })).toBeVisible()
     await expectTabOrder(page, [
-      page.getByPlaceholder('Name'),
       page.getByPlaceholder('Email'),
       page.getByPlaceholder('Password'),
       page.getByRole('button', { name: /^sign up$/i }).first(),

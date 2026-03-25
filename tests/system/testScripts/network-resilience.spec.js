@@ -181,7 +181,7 @@ async function login(page) {
   await page.getByPlaceholder('Email').fill(sessionUser.email)
   await page.getByPlaceholder('Password').fill('Password123!')
   await page.getByRole('button', { name: /^log in$/i }).click()
-  await expect(page).toHaveURL(/\/userProfile$/)
+  await expect(page).toHaveURL(/\/map$/)
 }
 
 test.describe('slow or unstable network handling', () => {
