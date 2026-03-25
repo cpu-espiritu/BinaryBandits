@@ -103,18 +103,21 @@ export default function UserProfile() {
             return
         }
 
-        if (data) {
-             setEmail(data.email)
-             setCreatedAt(data.created_at)  
-             setLiftAccess(data.lift_access)
-             setRampAccess(data.ramp_access)
-             setWidePaths(data.wide_paths)
-             setAutomaticDoors(data.automatic_door)
-             setTactilePaving(data.tactile_paving)
-             setHighContrast(data.high_contrast)
-             setTextToSpeech(data.text_to_speech)
-             setAvoidCrowds(data.crowded_areas)
-        }
+           if (data) {
+               setEmail(data.email)
+               setCreatedAt(data.created_at)  
+               setLiftAccess(data.lift_access)
+               setRampAccess(data.ramp_access)
+               setWidePaths(data.wide_paths)
+               setAutomaticDoors(data.automatic_door)
+               setTactilePaving(data.tactile_paving)
+               setHighContrast(data.high_contrast)
+               setTextToSpeech(data.text_to_speech)
+               setAvoidCrowds(data.crowded_areas)
+               // Persist high contrast to localStorage
+               localStorage.setItem('highContrast', data.high_contrast ? 'true' : 'false');
+               window.dispatchEvent(new Event('highContrastChanged'));
+           }
     }
 
     const setUserNeeds = async () => {
@@ -134,6 +137,10 @@ export default function UserProfile() {
                 crowded_areas: avoidCrowds
             }, { onConflict: 'user_id' })
             .select()
+
+        // Persist high contrast to localStorage
+        localStorage.setItem('highContrast', highContrast ? 'true' : 'false');
+        window.dispatchEvent(new Event('highContrastChanged'));
 
         if (error) {
             console.error("error!", error)
@@ -185,8 +192,6 @@ export default function UserProfile() {
                 <ToggleButton name={"Tactile paving"} userNeed={tactilePaving} setUserNeed={setTactilePaving}/>
                 <ToggleButton name={"Automatic doors"} userNeed={automaticDoors} setUserNeed={setAutomaticDoors}/>
                 <ToggleButton name={"High contrast"} userNeed={highContrast} setUserNeed={setHighContrast}/>
-                <ToggleButton name={"Text to speech"} userNeed={textToSpeech} setUserNeed={setTextToSpeech}/>
-                <ToggleButton name={"Avoid crowds"} userNeed={avoidCrowds} setUserNeed={setAvoidCrowds}/>
             </div>
 
 

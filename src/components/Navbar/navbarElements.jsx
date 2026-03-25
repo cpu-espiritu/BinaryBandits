@@ -2,9 +2,9 @@ import styled from 'styled-components';
 import { NavLink, Link } from 'react-router-dom';
 
 const colors = {
-  bg: '#0f172a',
-  fg: '#e2e8f0',
-  fgMuted: '#94a3b8',
+  bg: 'var(--navbar-bg, #0f172a)',
+  fg: 'var(--navbar-text, #e2e8f0)',
+  fgMuted: 'var(--muted, #94a3b8)',
   brand: '#38bdf8',
   brandHover: '#0ea5e9',
   danger: '#ef4444',

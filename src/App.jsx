@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from './contexts/AuthContext'
 
@@ -12,6 +12,26 @@ import Notification from './pages/Notification'
 import LogIn from './pages/LogIn'
 import SignUp from './pages/SignUp'
 import ModMap from './pages/modMap'
+
+// High contrast mode: get from localStorage or user context
+function useHighContrast() {
+  const { user } = useAuth();
+  // Try to get from localStorage (persisted), fallback to false
+  const [highContrast, setHighContrast] = React.useState(() => {
+    const stored = localStorage.getItem('highContrast');
+    return stored === 'true';
+  });
+  // Listen for changes (e.g. from UserProfile)
+  useEffect(() => {
+    const handler = () => {
+      const stored = localStorage.getItem('highContrast');
+      setHighContrast(stored === 'true');
+    };
+    window.addEventListener('highContrastChanged', handler);
+    return () => window.removeEventListener('highContrastChanged', handler);
+  }, []);
+  return highContrast;
+}
 
 function AuthLoadingScreen() {
   return (
@@ -48,6 +68,8 @@ function App() {
   const scrollRef = useRef(null);
   const location = useLocation();
 
+  const highContrast = useHighContrast();
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
@@ -57,7 +79,7 @@ function App() {
   const hideNavbar = location.pathname === '/login' || location.pathname === '/signUp';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
+    <div id="root" className={highContrast ? 'high-contrast' : ''} style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
       {!hideNavbar && <Navbar />}
       <div 
         ref={scrollRef}

@@ -2,15 +2,21 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 
 const STATUS_OPTIONS = [
-  { id: 'operational', label: 'Operational', color: '#22c55e' },
-  { id: 'under_repair', label: 'Under Repair', color: '#f59e0b' },
-  { id: 'inaccessible', label: 'Inaccessible', color: '#ef4444' },
+  { id: 'operational', label: 'Operational', color: 'var(--status-green)', textColor: 'var(--status-text-dark)' },
+  { id: 'under_repair', label: 'Under Repair', color: 'var(--status-yellow)', textColor: 'var(--status-text-dark)' },
+  { id: 'inaccessible', label: 'Inaccessible', color: 'var(--status-red)', textColor: '#fff' },
 ];
 
 const STATUS_COLOR = {
-  operational: '#22c55e',
-  under_repair: '#f59e0b',
-  inaccessible: '#ef4444',
+  operational: 'var(--status-green)',
+  under_repair: 'var(--status-yellow)',
+  inaccessible: 'var(--status-red)',
+};
+
+const STATUS_TEXT_COLOR = {
+  operational: 'var(--status-text-dark)',
+  under_repair: 'var(--status-text-dark)',
+  inaccessible: '#fff',
 };
 
 export default function Sidebar({ onLocationSelect, selectedLocationId, onLocationsLoaded }) {
@@ -224,7 +230,7 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
     );
   }, [filteredLocations, onLocationsLoaded]);
   return (
-    <aside style={styles.sidebar}>
+    <aside className="sidebar" style={styles.sidebar}>
       <div style={styles.searchWrap}>
         <svg style={styles.searchIcon} viewBox="0 0 16 16" fill="none">
           <circle
@@ -269,9 +275,14 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
                     style={styles.checkbox}
                   />
                   <span
-                    style={{ ...styles.statusDot, background: status.color }}
+                    style={{
+                      ...styles.statusDot,
+                      background: status.color,
+                      color: status.textColor,
+                      border: '1px solid #222',
+                    }}
                   />
-                  <span style={styles.filterLabel}>{status.label}</span>
+                  <span style={{ ...styles.filterLabel, color: status.textColor }}>{status.label}</span>
                 </FilterRow>
               ))}
             </Section>
@@ -303,6 +314,8 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
                       style={{
                         ...styles.locationIndicator,
                         background: STATUS_COLOR[status] ?? '#64748b',
+                        color: STATUS_TEXT_COLOR[status] ?? '#000',
+                        border: '1px solid #222',
                       }}
                     />
                     <span style={styles.locationText}>
@@ -322,14 +335,16 @@ export default function Sidebar({ onLocationSelect, selectedLocationId, onLocati
 
             <Section title="MAP LEGEND">
               <LegendRow
-                color="#22c55e"
+                color="var(--status-green)"
+                textColor="var(--status-text-dark)"
                 label="All features operational"
               />
               <LegendRow
-                color="#f59e0b"
+                color="var(--status-yellow)"
+                textColor="var(--status-text-dark)"
                 label="Some features under repair"
               />
-              <LegendRow color="#ef4444" label="Feature inaccessible" />
+              <LegendRow color="var(--status-red)" textColor="#fff" label="Feature inaccessible" />
             </Section>
           </>
         )}
@@ -351,11 +366,11 @@ function FilterRow({ children }) {
   return <label style={styles.filterRow}>{children}</label>;
 }
 
-function LegendRow({ color, label }) {
+function LegendRow({ color, textColor, label }) {
   return (
     <div style={styles.legendRow}>
-      <span style={{ ...styles.statusDot, background: color }} />
-      <span style={styles.legendText}>{label}</span>
+      <span style={{ ...styles.statusDot, background: color, color: textColor, border: '1px solid #222' }} />
+      <span style={{ ...styles.legendText, color: textColor }}>{label}</span>
     </div>
   );
 }
@@ -378,8 +393,8 @@ const styles = {
     width: 276,
     minWidth: 276,
     height: '100%',
-    background: '#162431',
-    color: '#e2e8f0',
+    background: 'var(--sidebar-bg, #162431)',
+    color: 'var(--sidebar-text, #e2e8f0)',
     display: 'flex',
     flexDirection: 'column',
     borderRight: '1px solid rgba(148, 163, 184, 0.18)',
