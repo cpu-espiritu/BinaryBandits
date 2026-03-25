@@ -52,6 +52,18 @@ function App() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
     }
+
+    const pageTitles = {
+      '/login':        'Log In',
+      '/signUp':       'Sign Up',
+      '/map':          'Campus Map',
+      '/userProfile':  'User Profile',
+      '/report':       'New Report',
+      '/moderation':   'Moderation',
+      '/moderatorMap': 'Moderator Map',
+      '/notification': 'Notifications',
+    };
+    document.title = (pageTitles[location.pathname] || 'Campus Map') + ' | AccessMap';
   }, [location.pathname]);
 
   const hideNavbar = location.pathname === '/login' || location.pathname === '/signUp';
@@ -59,9 +71,11 @@ function App() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
       {!hideNavbar && <Navbar />}
-      <div 
+      <main
+        id="main-content"
         ref={scrollRef}
-        style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', width: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}
+        tabIndex={-1}
+        style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', width: '100%', display: 'flex', flexDirection: 'column', position: 'relative', outline: 'none' }}
       >
         <Routes>
           <Route path="/" element={<Navigate to="/map" replace />} />
@@ -132,7 +146,7 @@ function App() {
           {/* Catch-all — unknown routes go to map */}
           <Route path="*" element={<Navigate to="/map" replace />} />
         </Routes>
-      </div>
+      </main>
     </div>
   )
 }

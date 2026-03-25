@@ -23,8 +23,13 @@ function ToggleButton({name, userNeed, setUserNeed}) {
         color: 'var(--text)'
     }}>
         <div style={{fontWeight: '500'}}>{name}</div>
-        <div 
+        <div
+            role="switch"
+            aria-checked={userNeed}
+            aria-label={`Toggle ${name}`}
+            tabIndex={0}
             onClick={handleClick}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick(); } }}
             style={{
                 width: '44px',
                 height: '24px',
