@@ -225,7 +225,7 @@ test.describe('multi-page accessibility smoke', () => {
       page.getByPlaceholder('Email'),
       page.getByPlaceholder('Password'),
       page.getByRole('button', { name: /^log in$/i }).first(),
-      page.getByRole('button', { name: /^sign up$/i }),
+      page.getByRole('button', { name: /sign up for a new account/i }),
     ])
 
     await page.goto('/signUp')
@@ -234,7 +234,7 @@ test.describe('multi-page accessibility smoke', () => {
       page.getByPlaceholder('Email'),
       page.getByPlaceholder('Password'),
       page.getByRole('button', { name: /^sign up$/i }).first(),
-      page.getByRole('button', { name: /^log in$/i }),
+      page.getByRole('button', { name: /go to log in page/i }),
     ])
   })
 
@@ -272,16 +272,16 @@ test.describe('multi-page accessibility smoke', () => {
     await page.goto('/moderation')
     await expect(page.getByRole('heading', { name: /moderation platform/i })).toBeVisible()
     await expectTabOrder(page, [
-      page.getByRole('button', { name: /^approve$/i }),
-      page.getByRole('button', { name: /^reject$/i }),
+      page.getByRole('button', { name: /approve this report/i }),
+      page.getByRole('button', { name: /reject this report/i }),
     ])
 
     await page.goto('/notification')
     await expect(page.getByRole('heading', { name: /notifications/i })).toBeVisible()
     await expectTabOrder(page, [
       page.getByRole('button', { name: /mark all as read/i }),
-      page.getByRole('button', { name: /mark read/i }),
-      page.getByRole('button', { name: /^delete$/i }),
+      page.getByRole('button', { name: /mark this notification as read/i }),
+      page.getByRole('button', { name: /delete this notification/i }),
     ])
 
     await page.goto('/userProfile')

@@ -7,7 +7,7 @@ test.describe('keyboard accessibility', () => {
     const emailInput = page.getByPlaceholder('Email')
     const passwordInput = page.getByPlaceholder('Password')
     const loginButton = page.getByRole('button', { name: /^log in$/i }).first()
-    const signUpButton = page.getByRole('button', { name: /^sign up$/i })
+    const signUpButton = page.getByRole('button', { name: /sign up for a new account/i })
 
     await emailInput.focus()
     await expect(emailInput).toBeFocused()
@@ -33,7 +33,7 @@ test.describe('keyboard accessibility', () => {
     const emailInput = page.getByPlaceholder('Email')
     const passwordInput = page.getByPlaceholder('Password')
     const signUpButton = page.getByRole('button', { name: /^sign up$/i }).first()
-    const loginButton = page.getByRole('button', { name: /^log in$/i })
+    const loginButton = page.getByRole('button', { name: /go to log in page/i })
 
     await emailInput.focus()
     await expect(emailInput).toBeFocused()

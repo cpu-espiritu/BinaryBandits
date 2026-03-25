@@ -357,8 +357,8 @@ test.describe('concurrent usage', () => {
     await expect(moderatorOnePage.getByText(/pending \(2\)/i)).toBeVisible()
     await expect(moderatorTwoPage.getByText(/pending \(2\)/i)).toBeVisible()
 
-    const moderatorOneApproveButtons = moderatorOnePage.getByRole('button', { name: /^approve$/i })
-    const moderatorTwoApproveButtons = moderatorTwoPage.getByRole('button', { name: /^approve$/i })
+    const moderatorOneApproveButtons = moderatorOnePage.getByRole('button', { name: /approve this report/i })
+    const moderatorTwoApproveButtons = moderatorTwoPage.getByRole('button', { name: /approve this report/i })
 
     await Promise.all([
       moderatorOneApproveButtons.nth(0).click(),

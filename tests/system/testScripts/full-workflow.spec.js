@@ -258,7 +258,7 @@ test.describe('full workflow', () => {
     await expect(page.getByText(/main library/i)).toBeVisible()
     await expect(page.getByText(/blocked by equipment/i)).toBeVisible()
 
-    await page.getByRole('button', { name: /^approve$/i }).click()
+    await page.getByRole('button', { name: /approve this report/i }).click()
 
     await page.getByRole('link', { name: /^notification$/i }).click()
     await expect(page).toHaveURL(/\/notification$/)
