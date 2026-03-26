@@ -17,8 +17,8 @@
 
 1. Clone repo and install dependencies
 
-   git clone https://github.com/your-org/binarybandits.git
-   cd binarybandits
+   git clone git@git.cs.bham.ac.uk:software-engineering-2025-26/BinaryBandits.git
+   cd BinaryBandits
    npm install
 
 2. Create .env file in the project root
@@ -35,6 +35,8 @@
     npm run build
     npm run preview
 
+### Test Accounts
+
 Moderator test account
 Email: moderator@bham.ac.uk
 Password: REMOVED
@@ -43,19 +45,33 @@ User test account
 Email: user@bham.ac.uk
 Password: REMOVED
 
-# React + Vite
+## Supabase Access
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Email: team@example.invalid
+Password: REMOVED
 
-Currently, two official plugins are available:
+## Database Schema
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The full database schema is in schema.sql at /database.
+This includes all table definitions, RLS policies, and the trigger that
+auto-creates accessibility_preferences and user_roles rows on signup.
 
-## React Compiler
+## Testing
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Unit tests (Vitest):
 
-## Expanding the ESLint configuration
+    npm run test
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+End-to-end tests (Playwright):
+
+    npx playwright install
+    npx playwright test
+
+### Dev Dependencies
+
+    vitest                      ^4.0.7
+    @testing-library/react      ^16.3.0
+    @testing-library/jest-dom   ^6.9.1
+    @testing-library/user-event ^14.6.1
+    @playwright/test            (via npx)
+    @axe-core/playwright        (WCAG audit)

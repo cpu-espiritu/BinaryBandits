@@ -30,8 +30,6 @@ create table public.accessibility preferences (
     tactile_paving boolean default false,
     automatic_doors boolean default false,
     high_contrast boolean default false,
-    text_to_speech boolean default false,
-    crowded_areas boolean default false,
     created_at timestamptz default now(),
     updated_at timestamptz default now()
 

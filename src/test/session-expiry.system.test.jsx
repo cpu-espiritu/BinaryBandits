@@ -90,6 +90,12 @@ describe('system test: session expiry redirect', () => {
   beforeEach(() => {
     sessionUser = { id: 'session-expiry-user' }
     authChangeCallback = undefined
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn(() => null),
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+      clear: vi.fn(),
+    })
   })
 
   afterEach(() => {
