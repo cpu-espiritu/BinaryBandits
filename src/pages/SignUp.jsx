@@ -53,6 +53,10 @@ export default function SignUp() {
         }}
       >
         <h2 style={{ textAlign: 'center', margin: 0 }}>Sign Up</h2>
+        <p style={{ textAlign: 'center', margin: 0, fontSize: 13, color: 'var(--muted)' }}>
+          This is a student demo. Use a made-up email and a password you don't use
+          anywhere else, and don't enter personal details.
+        </p>
         <label htmlFor="signup-email" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>Email address</label>
         <input
           id="signup-email"
