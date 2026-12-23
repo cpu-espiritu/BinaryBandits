@@ -31,8 +31,8 @@ Playwright and axe-core.
 You need a recent version of Node.js (20.19+ or 22.12+) and your own Supabase project.
 
 ```sh
-git clone https://github.com/cpu-espiritu/BinaryBandits.git
-cd BinaryBandits
+git clone https://github.com/cpu-espiritu/campus-access-map.git
+cd campus-access-map
 npm install
 cp .env.example .env
 ```
