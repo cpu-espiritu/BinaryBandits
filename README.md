@@ -1,77 +1,69 @@
-## Requirements
+# AccessMap
 
-- Node.js v18+ https://nodejs.org
+A campus accessibility map for the University of Birmingham. Students can see
+which lifts, ramps, automatic doors and other features are working, report
+problems, and get notified when something they rely on changes.
 
-## Dependencies
+Built by team BinaryBandits as a 2025-26 Software Engineering group project.
 
-    react                   ^19.2.0
-    react-dom               ^19.2.0
-    react-router-dom        ^7.13.1
-    @supabase/supabase-js   ^2.99.1
-    leaflet                 ^1.9.4
-    react-leaflet           ^5.0.0
-    styled-components       ^6.3.11
-    vite                    ^8.0.0-beta.13
+![Campus map with status markers for each building](tests/integration/screenshots/IT-7.2-moderator-moderation-page-accessible.png)
 
-## Setup
+## Features
 
-1. Clone repo and install dependencies
+- Interactive map and an accessible list view, with search and status filters
+- Personal accessibility preferences, including a high contrast mode
+- Issue reporting for individual features
+- Moderation page to approve or reject reports and update feature status
+- Live notifications
 
-   git clone git@git.cs.bham.ac.uk:software-engineering-2025-26/BinaryBandits.git
-   cd BinaryBandits
-   npm install
+| Feature details | Moderation |
+|---|---|
+| ![Building popup listing accessibility features](tests/unit/screenshots/UT-5.2.2-yellow-marker-under-repair.png) | ![Pending report on the moderation page](tests/integration/screenshots/IT-6.2-moderation-page-after-report-submitted.png) |
 
-2. Create .env file in the project root
+## Built with
 
-   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-key
+React, Vite, React Router, Leaflet with OpenStreetMap, styled-components and
+Supabase (Postgres, authentication and realtime). Tested with Vitest,
+Playwright and axe-core.
 
-   A .env file is already included in the repository with the Supabase credentials.
-   Should work after npm install.
+## Running it locally
 
-## Running
+You need a recent version of Node.js (20.19+ or 22.12+) and your own Supabase project.
 
-    npm run dev
-    npm run build
-    npm run preview
+```sh
+git clone https://github.com/cpu-espiritu/BinaryBandits.git
+cd BinaryBandits
+npm install
+cp .env.example .env
+```
 
-### Test Accounts
+Follow [database/SUPABASE.md](database/SUPABASE.md) to set up the database, fill
+in `.env`, then run:
 
-Moderator test account
-Email: moderator@bham.ac.uk
-Password: REMOVED
-
-User test account
-Email: user@bham.ac.uk
-Password: REMOVED
-
-## Supabase Access
-
-Email: team@example.invalid
-Password: REMOVED
-
-## Database Schema
-
-The full database schema is in schema.sql at /database.
-This includes all table definitions, RLS policies, and the trigger that
-auto-creates accessibility_preferences and user_roles rows on signup.
+```sh
+npm run dev
+```
 
 ## Testing
 
-Unit tests (Vitest):
+```sh
+npm test                   # unit and component tests
+npx playwright install     # first time only
+npm run test:browsers      # end-to-end tests
+```
 
-    npm run test
+The [test plan](tests/TESTPLAN.md) has the full results and screenshots. Two
+evidence videos are left out because they are over GitHub's file size limit, and
+some screenshots are cropped to remove browser bars.
 
-End-to-end tests (Playwright):
+## Team
 
-    npx playwright install
-    npx playwright test
+Cat Tran, Charles East, Nurmuhammad Nazmi, Ollie Bignell, Paulino Espiritu,
+br1an11 and migam830.
 
-### Dev Dependencies
+## About this copy
 
-    vitest                      ^4.0.7
-    @testing-library/react      ^16.3.0
-    @testing-library/jest-dom   ^6.9.1
-    @testing-library/user-event ^14.6.1
-    @playwright/test            (via npx)
-    @axe-core/playwright        (WCAG audit)
+This is a public copy of a private university repository. Commit authors, dates
+and messages are preserved, but credentials and teammates' email addresses have
+been removed from the history. Feature statuses are demo data, not live campus
+information.

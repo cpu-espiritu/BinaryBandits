@@ -1,30 +1,21 @@
-## Access
+## Database setup
 
-Project URL: https://your-project-ref.supabase.co
-Anon Key: your-anon-key
+AccessMap needs its own Supabase project. No shared credentials are included.
 
-To log into the Supabase dashboard:
-Email:
-Password:
+1. Create a new Supabase project.
+2. In the SQL editor, run `database/schema.sql`, then `database/seed.sql`.
+   The schema also turns on realtime for reports, features and notifications.
+3. Copy the project URL and the anon (public) key into `.env`. Use
+   `.env.example` as the template. Never use the service role key in this app.
 
-## Moderator/User Test Account
+## Making a moderator
 
-A moderator account has been setup for testing:
-Email: moderator@bham.ac.uk
-Password: REMOVED
+Sign up in the app, then run this in the SQL editor with that account's email:
 
-A regular user account:
-Email: user@bham.ac.uk
-Password: REMOVED
+```sql
+update public.user_roles set role = 'moderator'
+where user_id = (select id from auth.users where email = 'you@example.com');
+```
 
-## Database Setup
-
-The full schema.sql is at the root of the project.
-To create the databse from scratch:
-
-1. Create a new Supabase project
-2. Run schema.sql in the SQL editor
-3. Enable real-time by running the following:
-   alter publication supabase_realtime add table public.notifications;
-   alter publication supabase_realtime add table public.reports;
-   alter publication supabase_realtime add table public.accessibility_features;
+Moderators can edit the map and read every user's preferences, so don't publish
+a moderator login for a public demo.
